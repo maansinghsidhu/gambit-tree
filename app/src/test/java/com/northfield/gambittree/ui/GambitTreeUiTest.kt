@@ -1,6 +1,9 @@
 package com.northfield.gambittree.ui
 
 import android.app.Application
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -8,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.gambittree.ui.screens.GambitTreeApp
 import org.junit.Rule
@@ -68,10 +70,21 @@ class GambitTreeUiTest {
             }
         }.onFailure { err ->
             val state = vm.uiState.value
-            val tree = composeRule.onRoot().printToString()
-            val msg = "Missing tag=$tag mode=${state.workspaceMode} isPro=${state.billingState.isPro}\n$tree"
+            val tags = collectTags(composeRule.onRoot().fetchSemanticsNode())
+            val msg = "Missing=$tag mode=${state.workspaceMode} pro=${state.billingState.isPro} tags=$tags"
             println(msg)
             throw AssertionError(msg, err)
         }
+    }
+
+    private fun collectTags(root: SemanticsNode): List<String> {
+        val result = mutableListOf<String>()
+        fun walk(node: SemanticsNode) {
+            node.config.getOrNull(SemanticsProperties.TestTag)?.let { result.add(it) }
+            node.children.forEach(::walk)
+        }
+        walk(root)
+        return result.filterNot { it.startsWith("board_sq_") }
+    }
     }
 }
