@@ -45,6 +45,10 @@ class GambitTreeUiTest {
         composeRule.onNodeWithTag("tab_matrix").performClick()
         composeRule.onNodeWithTag("btn_unlock_pro_matrix").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_unlock_pro_matrix").performClick()
-        composeRule.onNodeWithTag("switch_debug_pro_preview").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("switch_debug_pro_preview").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("switch_debug_pro_preview").performScrollTo().performClick()
     }
 }
