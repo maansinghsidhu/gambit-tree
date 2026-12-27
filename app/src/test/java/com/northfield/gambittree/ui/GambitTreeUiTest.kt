@@ -56,7 +56,7 @@ class GambitTreeUiTest {
     }
 
     @Test
-    fun navigatesDrillAndMatrixModesAndUnlocksProPreview() {
+    fun navigatesDrillAndMatrixModesCleanly() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val vm = GambitTreeViewModel(app)
 
@@ -65,7 +65,7 @@ class GambitTreeUiTest {
         }
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("tab_drill").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("tree_node_0").fetchSemanticsNodes().isNotEmpty()
         }
 
         composeRule.onNodeWithTag("tab_drill").performClick()
@@ -77,14 +77,15 @@ class GambitTreeUiTest {
 
         composeRule.onNodeWithTag("tab_matrix").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("btn_unlock_pro_matrix").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("btn_export_pdf_booklet").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("btn_unlock_pro_matrix").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_export_pdf_booklet").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_export_batch_zip").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun paywallSheetRendersPlansAndDebugPreviewToggle() {
+    fun paywallSheetRendersPlansAndRestoreButton() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val vm = GambitTreeViewModel(app)
 
@@ -98,7 +99,9 @@ class GambitTreeUiTest {
             composeRule.onAllNodesWithTag("btn_plan_yearly").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("btn_plan_yearly").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_plan_monthly").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_plan_lifetime").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_restore_purchases").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("switch_debug_pro_preview").performScrollTo().performClick()
+        composeRule.onNodeWithTag("switch_debug_pro_preview").performScrollTo().assertIsDisplayed()
     }
 }
