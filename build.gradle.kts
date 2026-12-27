@@ -29,6 +29,8 @@ subprojects {
                     "ktlint_standard_argument-list-wrapping" to "disabled",
                     "ktlint_standard_parameter-list-wrapping" to "disabled",
                     "ktlint_standard_wrapping" to "disabled",
+                    "ktlint_standard_binary-expression-wrapping" to "disabled",
+                    "ktlint_standard_class-signature" to "disabled",
                 ),
             )
         }

@@ -92,14 +92,16 @@ object ChessBoardEngine {
             val rank = if (position.turn == PieceColor.WHITE) 0 else 7
             return legal.firstOrNull {
                 position.pieceAt(it.from)?.type == PieceType.KING &&
-                    it.from == Square(4, rank) && it.to == Square(6, rank)
+                    it.from == Square(4, rank) &&
+                    it.to == Square(6, rank)
             }
         }
         if (cleaned == "O-O-O" || cleaned == "0-0-0") {
             val rank = if (position.turn == PieceColor.WHITE) 0 else 7
             return legal.firstOrNull {
                 position.pieceAt(it.from)?.type == PieceType.KING &&
-                    it.from == Square(4, rank) && it.to == Square(2, rank)
+                    it.from == Square(4, rank) &&
+                    it.to == Square(2, rank)
             }
         }
         return matchPieceOrPawnSan(position, cleaned, legal)
@@ -380,7 +382,8 @@ object ChessBoardEngine {
         }
 
         val nextCastling = updateCastling(position.castling, moving, move.from, move.to)
-        val resetHalfmove = moving.type == PieceType.PAWN || captured != null ||
+        val resetHalfmove = moving.type == PieceType.PAWN ||
+            captured != null ||
             (moving.type == PieceType.PAWN && move.to == position.enPassant)
         val nextHalfmove = if (resetHalfmove) 0 else position.halfmoveClock + 1
         val nextFullmove = if (position.turn == PieceColor.BLACK) {
