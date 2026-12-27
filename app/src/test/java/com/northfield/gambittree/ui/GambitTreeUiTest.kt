@@ -9,9 +9,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
+import com.northfield.gambittree.data.local.UserPreferencesRepository
 import com.northfield.gambittree.ui.screens.GambitTreeApp
 import com.northfield.gambittree.ui.screens.PaywallSheet
 import com.northfield.gambittree.ui.theme.GambitTreeTheme
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +26,14 @@ import org.robolectric.annotation.Config
 class GambitTreeUiTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun resetPreferences() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        runBlocking {
+            UserPreferencesRepository(app).setDebugProPreview(false)
+        }
+    }
 
     @Test
     fun rendersTreeWorkspaceAndSavesNoveltyNote() {
