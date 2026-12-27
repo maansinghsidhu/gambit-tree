@@ -60,8 +60,8 @@ class ChessBoardEngineTest {
             }
             return ZobristHasher.hash(pos)
         }
-        val h1 = playLine(listOf("d4", "Nf6", "c4", "e6", "Nc3"))
-        val h2 = playLine(listOf("c4", "e6", "Nc3", "Nf6", "d4"))
+        val h1 = playLine(listOf("d4", "Nf6", "c4", "e6", "Nc3", "Bb4"))
+        val h2 = playLine(listOf("c4", "e6", "Nc3", "Nf6", "d4", "Bb4"))
         assertEquals(h1, h2)
         assertFalse(h1 == 0L)
     }

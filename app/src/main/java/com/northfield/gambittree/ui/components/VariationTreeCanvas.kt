@@ -82,7 +82,7 @@ fun VariationTreeCanvas(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(176.dp)
+            .height(148.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .border(1.dp, outline.copy(alpha = 0.25f), RoundedCornerShape(12.dp))

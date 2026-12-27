@@ -6,14 +6,17 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.gambittree.ui.screens.GambitTreeApp
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp")
 class GambitTreeUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -32,15 +35,15 @@ class GambitTreeUiTest {
         }
 
         composeRule.onNodeWithTag("chess_board_canvas").assertIsDisplayed()
-        composeRule.onNodeWithTag("variation_tree_canvas").assertIsDisplayed()
-        composeRule.onNodeWithTag("tree_node_0").assertIsDisplayed()
+        composeRule.onNodeWithTag("variation_tree_canvas").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("tree_node_0").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("tab_drill").performClick()
         composeRule.onNodeWithTag("drill_due_count").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_drill_hint").performClick()
 
         composeRule.onNodeWithTag("tab_matrix").performClick()
-        composeRule.onNodeWithTag("btn_unlock_pro_matrix").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_unlock_pro_matrix").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_unlock_pro_matrix").performClick()
         composeRule.onNodeWithTag("switch_debug_pro_preview").performClick()
     }
