@@ -149,30 +149,7 @@ object ChessBoardEngine {
         cleaned: String,
         legal: List<ChessMove>,
     ): ChessMove? {
-        var promo: PieceType? = null
-        var body = cleaned
-        val eqIdx = body.indexOf('=')
-        if (eqIdx >= 0 && eqIdx + 1 < body.length) {
-            promo = when (body[eqIdx + 1].uppercaseChar()) {
-                'Q' -> PieceType.QUEEN
-                'R' -> PieceType.ROOK
-                'B' -> PieceType.BISHOP
-                'N' -> PieceType.KNIGHT
-                else -> return null
-            }
-            body = body.substring(0, eqIdx)
-        } else if (body.length >= 3 && body.last() in listOf('Q', 'R', 'B', 'N') &&
-            body[body.length - 2] in '1'..'8'
-        ) {
-            promo = when (body.last()) {
-                'Q' -> PieceType.QUEEN
-                'R' -> PieceType.ROOK
-                'B' -> PieceType.BISHOP
-                else -> PieceType.KNIGHT
-            }
-            body = body.dropLast(1)
-        }
-
+        val (body, promo) = extractPromotion(cleaned) ?: return null
         val first = body.firstOrNull() ?: return null
         val targetType = when (first) {
             'N' -> PieceType.KNIGHT
@@ -198,6 +175,30 @@ object ChessBoardEngine {
                 (reqFile == null || move.from.file == reqFile) &&
                 (reqRank == null || move.from.rank == reqRank)
         }
+    }
+
+    private fun extractPromotion(cleaned: String): Pair<String, PieceType?>? {
+        val eqIdx = cleaned.indexOf('=')
+        if (eqIdx >= 0 && eqIdx + 1 < cleaned.length) {
+            val promo = promoFromChar(cleaned[eqIdx + 1].uppercaseChar()) ?: return null
+            return cleaned.substring(0, eqIdx) to promo
+        }
+        if (cleaned.length >= 3 &&
+            cleaned.last() in listOf('Q', 'R', 'B', 'N') &&
+            cleaned[cleaned.length - 2] in '1'..'8'
+        ) {
+            val promo = promoFromChar(cleaned.last()) ?: return null
+            return cleaned.dropLast(1) to promo
+        }
+        return cleaned to null
+    }
+
+    private fun promoFromChar(ch: Char): PieceType? = when (ch) {
+        'Q' -> PieceType.QUEEN
+        'R' -> PieceType.ROOK
+        'B' -> PieceType.BISHOP
+        'N' -> PieceType.KNIGHT
+        else -> null
     }
 
     private fun generatePseudoMoves(position: ChessPosition): List<ChessMove> {
@@ -328,25 +329,26 @@ object ChessBoardEngine {
         } else {
             position.castling.blackQueenSide
         }
-        if (canKingSide &&
-            position.pieceAt(5, homeRank) == null &&
-            position.pieceAt(6, homeRank) == null &&
-            position.pieceAt(7, homeRank) == Piece(color, PieceType.ROOK) &&
-            !isSquareAttacked(position, Square(5, homeRank), color.opposite()) &&
-            !isSquareAttacked(position, Square(6, homeRank), color.opposite())
-        ) {
+        if (canKingSide && canCastleSide(position, color, homeRank, kingSide = true)) {
             out.add(ChessMove(sq, Square(6, homeRank)))
         }
-        if (canQueenSide &&
-            position.pieceAt(3, homeRank) == null &&
-            position.pieceAt(2, homeRank) == null &&
-            position.pieceAt(1, homeRank) == null &&
-            position.pieceAt(0, homeRank) == Piece(color, PieceType.ROOK) &&
-            !isSquareAttacked(position, Square(3, homeRank), color.opposite()) &&
-            !isSquareAttacked(position, Square(2, homeRank), color.opposite())
-        ) {
+        if (canQueenSide && canCastleSide(position, color, homeRank, kingSide = false)) {
             out.add(ChessMove(sq, Square(2, homeRank)))
         }
+    }
+
+    private fun canCastleSide(
+        position: ChessPosition,
+        color: PieceColor,
+        homeRank: Int,
+        kingSide: Boolean,
+    ): Boolean {
+        val rookFile = if (kingSide) 7 else 0
+        val emptyFiles = if (kingSide) listOf(5, 6) else listOf(1, 2, 3)
+        val passFiles = if (kingSide) listOf(5, 6) else listOf(2, 3)
+        if (position.pieceAt(rookFile, homeRank) != Piece(color, PieceType.ROOK)) return false
+        if (emptyFiles.any { position.pieceAt(it, homeRank) != null }) return false
+        return passFiles.none { isSquareAttacked(position, Square(it, homeRank), color.opposite()) }
     }
 
     private fun applyMoveUnchecked(position: ChessPosition, move: ChessMove): ChessPosition {

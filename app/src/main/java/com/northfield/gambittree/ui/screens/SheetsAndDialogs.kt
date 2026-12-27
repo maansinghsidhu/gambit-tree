@@ -539,8 +539,6 @@ fun SettingsSheet(
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
-    val prefs = state.userPrefs
-    val cloud = state.cloudState
 
     ModalBottomSheet(
         onDismissRequest = { viewModel.setSheetVisibility(settings = false) },
@@ -557,149 +555,153 @@ fun SettingsSheet(
                 text = stringResource(R.string.sheet_settings_title),
                 style = MaterialTheme.typography.titleLarge,
             )
-
-            Text(
-                text = stringResource(R.string.settings_appearance_section),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = prefs.themeMode == mode,
-                        onClick = { viewModel.setThemeMode(mode) },
-                        label = {
-                            Text(
-                                when (mode) {
-                                    ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
-                                    ThemeMode.LIGHT -> stringResource(R.string.theme_light)
-                                    ThemeMode.DARK -> stringResource(R.string.theme_dark)
-                                },
-                            )
-                        },
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.label_dynamic_color), modifier = Modifier.weight(1f))
-                Switch(
-                    checked = prefs.useDynamicColor,
-                    onCheckedChange = { viewModel.setUseDynamicColor(it) },
-                    modifier = Modifier.testTag("switch_dynamic_color"),
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.label_show_coordinates), modifier = Modifier.weight(1f))
-                Switch(
-                    checked = prefs.showCoordinates,
-                    onCheckedChange = { viewModel.setShowCoordinates(it) },
-                    modifier = Modifier.testTag("switch_coordinates"),
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.label_debug_pro_preview),
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(
-                    checked = state.billingState.isDebugPreviewActive,
-                    onCheckedChange = { viewModel.setDebugProPreview(it) },
-                    modifier = Modifier.testTag("switch_pro_preview_settings"),
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.settings_cloud_section),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            if (cloud.signedInUid == null) {
-                OutlinedButton(
-                    onClick = { activity?.let { viewModel.signInWithGoogle(it) } },
-                    enabled = !cloud.isSyncing,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("btn_google_signin"),
-                ) {
-                    Icon(Icons.Outlined.Login, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.action_google_signin))
-                }
-            } else {
-                Text(
-                    text = cloud.email ?: cloud.displayName ?: cloud.signedInUid,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        onClick = { viewModel.syncCloudUp() },
-                        enabled = !cloud.isSyncing,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("btn_cloud_backup"),
-                    ) {
-                        Icon(Icons.Outlined.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.action_cloud_backup), maxLines = 1)
-                    }
-                    OutlinedButton(
-                        onClick = { viewModel.syncCloudDown() },
-                        enabled = !cloud.isSyncing,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("btn_cloud_restore"),
-                    ) {
-                        Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.action_cloud_restore), maxLines = 1)
-                    }
-                }
-                TextButton(onClick = { viewModel.signOutCloud() }) {
-                    Icon(Icons.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.action_sign_out))
-                }
-            }
-            if (cloud.statusMessage != null) {
-                Text(
-                    text = cloud.statusMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
+            AppearanceSettingsSection(state = state, viewModel = viewModel)
+            CloudSettingsSection(state = state, activity = activity, viewModel = viewModel)
             TextButton(
                 onClick = {
                     val policyUrl = "https://maansinghsidhu.github.io/" +
                         "northfield-software-ltd/privacy-policy.html#gambit-tree"
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(policyUrl))
-                    context.startActivity(intent)
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(policyUrl)))
                 },
             ) {
                 Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(stringResource(R.string.action_privacy_policy))
             }
-
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+@Composable
+private fun AppearanceSettingsSection(
+    state: GambitTreeUiState,
+    viewModel: GambitTreeViewModel,
+) {
+    val prefs = state.userPrefs
+    Text(
+        text = stringResource(R.string.settings_appearance_section),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemeMode.entries.forEach { mode ->
+            FilterChip(
+                selected = prefs.themeMode == mode,
+                onClick = { viewModel.setThemeMode(mode) },
+                label = {
+                    Text(
+                        when (mode) {
+                            ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+                            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+                            ThemeMode.DARK -> stringResource(R.string.theme_dark)
+                        },
+                    )
+                },
+            )
+        }
+    }
+    SettingToggleRow(
+        label = stringResource(R.string.label_dynamic_color),
+        checked = prefs.useDynamicColor,
+        tag = "switch_dynamic_color",
+        onCheckedChange = viewModel::setUseDynamicColor,
+    )
+    SettingToggleRow(
+        label = stringResource(R.string.label_show_coordinates),
+        checked = prefs.showCoordinates,
+        tag = "switch_coordinates",
+        onCheckedChange = viewModel::setShowCoordinates,
+    )
+    SettingToggleRow(
+        label = stringResource(R.string.label_debug_pro_preview),
+        checked = state.billingState.isDebugPreviewActive,
+        tag = "switch_pro_preview_settings",
+        onCheckedChange = viewModel::setDebugProPreview,
+    )
+}
+
+@Composable
+private fun SettingToggleRow(
+    label: String,
+    checked: Boolean,
+    tag: String,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.testTag(tag))
+    }
+}
+
+@Composable
+private fun CloudSettingsSection(
+    state: GambitTreeUiState,
+    activity: Activity?,
+    viewModel: GambitTreeViewModel,
+) {
+    val cloud = state.cloudState
+    Text(
+        text = stringResource(R.string.settings_cloud_section),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    if (cloud.signedInUid == null) {
+        OutlinedButton(
+            onClick = { activity?.let { viewModel.signInWithGoogle(it) } },
+            enabled = !cloud.isSyncing,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("btn_google_signin"),
+        ) {
+            Icon(Icons.Outlined.Login, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.action_google_signin))
+        }
+    } else {
+        Text(
+            text = cloud.email ?: cloud.displayName ?: cloud.signedInUid,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { viewModel.syncCloudUp() },
+                enabled = !cloud.isSyncing,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("btn_cloud_backup"),
+            ) {
+                Icon(Icons.Outlined.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(R.string.action_cloud_backup), maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = { viewModel.syncCloudDown() },
+                enabled = !cloud.isSyncing,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("btn_cloud_restore"),
+            ) {
+                Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(R.string.action_cloud_restore), maxLines = 1)
+            }
+        }
+        TextButton(onClick = { viewModel.signOutCloud() }) {
+            Icon(Icons.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(stringResource(R.string.action_sign_out))
+        }
+    }
+    if (cloud.statusMessage != null) {
+        Text(
+            text = cloud.statusMessage,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

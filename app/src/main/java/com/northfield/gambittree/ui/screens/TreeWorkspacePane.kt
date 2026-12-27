@@ -66,25 +66,13 @@ import com.northfield.gambittree.data.ai.OpeningPlanInsight
 import com.northfield.gambittree.domain.ParsedPgnNode
 import com.northfield.gambittree.domain.PgnCodec
 import com.northfield.gambittree.ui.GambitTreeUiState
+import com.northfield.gambittree.ui.GambitTreeViewModel
 import com.northfield.gambittree.ui.components.VariationTreeCanvas
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TreeWorkspacePane(
     state: GambitTreeUiState,
-    onStepStart: () -> Unit,
-    onStepBack: () -> Unit,
-    onStepForward: () -> Unit,
-    onStepEnd: () -> Unit,
-    onToggleFlip: () -> Unit,
-    onToggleArrowMode: () -> Unit,
-    onToggleGraph: () -> Unit,
-    onSelectNode: (String?) -> Unit,
-    onToggleCollapse: (String) -> Unit,
-    onSaveAnnotation: (String, String) -> Unit,
-    onPromoteLine: () -> Unit,
-    onDeleteBranch: () -> Unit,
-    onRequestAiPlan: () -> Unit,
+    viewModel: GambitTreeViewModel,
     modifier: Modifier = Modifier,
 ) {
     val selectedNode = state.nodes.firstOrNull { it.id == state.selectedNodeId }
@@ -111,13 +99,13 @@ fun TreeWorkspacePane(
         BoardNavigationToolbar(
             isArrowDrawMode = state.isArrowDrawMode,
             showGraphCanvas = state.showGraphCanvas,
-            onStepStart = onStepStart,
-            onStepBack = onStepBack,
-            onStepForward = onStepForward,
-            onStepEnd = onStepEnd,
-            onToggleFlip = onToggleFlip,
-            onToggleArrowMode = onToggleArrowMode,
-            onToggleGraph = onToggleGraph,
+            onStepStart = viewModel::goToStart,
+            onStepBack = viewModel::stepBack,
+            onStepForward = viewModel::stepForward,
+            onStepEnd = viewModel::goToEnd,
+            onToggleFlip = viewModel::toggleBoardFlip,
+            onToggleArrowMode = viewModel::toggleArrowDrawMode,
+            onToggleGraph = viewModel::toggleGraphCanvas,
         )
 
         AnimatedVisibility(visible = state.showGraphCanvas) {
@@ -127,7 +115,7 @@ fun TreeWorkspacePane(
                 collapsedNodeIds = state.collapsedNodeIds,
                 transpositionNodeIds = transpositionIds,
                 srsStats = state.srsStats,
-                onSelectNode = { onSelectNode(it) },
+                onSelectNode = { viewModel.selectNode(it) },
             )
         }
 
@@ -136,8 +124,8 @@ fun TreeWorkspacePane(
             selectedNodeId = state.selectedNodeId,
             collapsedIds = state.collapsedNodeIds,
             transpositionIds = transpositionIds,
-            onSelectNode = { onSelectNode(it) },
-            onToggleCollapse = onToggleCollapse,
+            onSelectNode = { viewModel.selectNode(it) },
+            onToggleCollapse = viewModel::toggleCollapseNode,
         )
 
         if (selectedNode != null) {
@@ -153,10 +141,10 @@ fun TreeWorkspacePane(
                 aiInsight = state.aiInsight,
                 onCommentChange = { commentDraft = it },
                 onNagChange = { nagDraft = it },
-                onSave = { onSaveAnnotation(commentDraft, nagDraft) },
-                onPromoteLine = onPromoteLine,
-                onDeleteBranch = onDeleteBranch,
-                onRequestAiPlan = onRequestAiPlan,
+                onSave = { viewModel.saveNodeAnnotation(commentDraft, nagDraft) },
+                onPromoteLine = viewModel::promoteSelectedVariation,
+                onDeleteBranch = viewModel::deleteSelectedBranch,
+                onRequestAiPlan = viewModel::requestAiOpeningPlan,
             )
         } else {
             Surface(
@@ -220,11 +208,7 @@ private fun BoardNavigationToolbar(
                 onClick = onToggleArrowMode,
                 label = { Text(stringResource(R.string.chip_arrows)) },
                 leadingIcon = {
-                    Icon(
-                        Icons.Outlined.NorthEast,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
+                    Icon(Icons.Outlined.NorthEast, contentDescription = null, modifier = Modifier.size(16.dp))
                 },
                 modifier = Modifier
                     .padding(horizontal = 4.dp)
@@ -298,71 +282,15 @@ private fun VariationLedgerCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     orderedRows.forEachIndexed { idx, row ->
-                        val node = row.node
-                        val isSelected = node.id == selectedNodeId
-                        val moveNum = (node.ply + 1) / 2
-                        val prefix = if (node.ply % 2 == 1) "$moveNum." else "$moveNum..."
-                        val nagStr = PgnCodec.formatNagDisplay(node.nag)
-                        val bg = when {
-                            isSelected -> MaterialTheme.colorScheme.primary
-                            node.isMainline -> MaterialTheme.colorScheme.surfaceContainerHigh
-                            else -> MaterialTheme.colorScheme.secondaryContainer
-                        }
-                        val fg = when {
-                            isSelected -> MaterialTheme.colorScheme.onPrimary
-                            node.isMainline -> MaterialTheme.colorScheme.onSurface
-                            else -> MaterialTheme.colorScheme.onSecondaryContainer
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(bg)
-                                .border(
-                                    width = 1.dp,
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-                                    },
-                                    shape = RoundedCornerShape(8.dp),
-                                )
-                                .clickable { onSelectNode(node.id) }
-                                .padding(horizontal = 8.dp, vertical = 6.dp)
-                                .testTag("tree_node_$idx"),
-                        ) {
-                            Text(
-                                text = "$prefix${node.san}$nagStr",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = fg,
-                                maxLines = 1,
-                            )
-                            if (node.id in transpositionIds) {
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    Icons.Outlined.SwapHoriz,
-                                    contentDescription = stringResource(R.string.cd_transposition),
-                                    tint = fg,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
-                            if (row.hasChildren && row.hasVariations) {
-                                Icon(
-                                    imageVector = if (node.id in collapsedIds) {
-                                        Icons.Outlined.ChevronRight
-                                    } else {
-                                        Icons.Outlined.ExpandMore
-                                    },
-                                    contentDescription = stringResource(R.string.cd_toggle_branch),
-                                    tint = fg,
-                                    modifier = Modifier
-                                        .padding(start = 2.dp)
-                                        .size(16.dp)
-                                        .clickable { onToggleCollapse(node.id) }
-                                        .testTag("btn_toggle_collapse_$idx"),
-                                )
-                            }
-                        }
+                        MoveNodeChip(
+                            idx = idx,
+                            row = row,
+                            isSelected = row.node.id == selectedNodeId,
+                            isCollapsed = row.node.id in collapsedIds,
+                            isTransposition = row.node.id in transpositionIds,
+                            onSelect = { onSelectNode(row.node.id) },
+                            onToggleCollapse = { onToggleCollapse(row.node.id) },
+                        )
                     }
                 }
             }
@@ -370,7 +298,78 @@ private fun VariationLedgerCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MoveNodeChip(
+    idx: Int,
+    row: LedgerRow,
+    isSelected: Boolean,
+    isCollapsed: Boolean,
+    isTransposition: Boolean,
+    onSelect: () -> Unit,
+    onToggleCollapse: () -> Unit,
+) {
+    val node = row.node
+    val moveNum = (node.ply + 1) / 2
+    val prefix = if (node.ply % 2 == 1) "$moveNum." else "$moveNum..."
+    val nagStr = PgnCodec.formatNagDisplay(node.nag)
+    val bg = when {
+        isSelected -> MaterialTheme.colorScheme.primary
+        node.isMainline -> MaterialTheme.colorScheme.surfaceContainerHigh
+        else -> MaterialTheme.colorScheme.secondaryContainer
+    }
+    val fg = when {
+        isSelected -> MaterialTheme.colorScheme.onPrimary
+        node.isMainline -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(bg)
+            .border(
+                width = 1.dp,
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+                },
+                shape = RoundedCornerShape(8.dp),
+            )
+            .clickable(onClick = onSelect)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .testTag("tree_node_$idx"),
+    ) {
+        Text(
+            text = "$prefix${node.san}$nagStr",
+            style = MaterialTheme.typography.labelLarge,
+            color = fg,
+            maxLines = 1,
+        )
+        if (isTransposition) {
+            Spacer(modifier = Modifier.width(4.dp))
+            Icon(
+                Icons.Outlined.SwapHoriz,
+                contentDescription = stringResource(R.string.cd_transposition),
+                tint = fg,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        if (row.hasChildren && row.hasVariations) {
+            Icon(
+                imageVector = if (isCollapsed) Icons.Outlined.ChevronRight else Icons.Outlined.ExpandMore,
+                contentDescription = stringResource(R.string.cd_toggle_branch),
+                tint = fg,
+                modifier = Modifier
+                    .padding(start = 2.dp)
+                    .size(16.dp)
+                    .clickable(onClick = onToggleCollapse)
+                    .testTag("btn_toggle_collapse_$idx"),
+            )
+        }
+    }
+}
+
 @Composable
 private fun NodeNoveltyInspectorCard(
     node: ParsedPgnNode,
@@ -407,10 +406,7 @@ private fun NodeNoveltyInspectorCard(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 if (transpositionCount > 0) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        shape = RoundedCornerShape(6.dp),
-                    ) {
+                    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = RoundedCornerShape(6.dp)) {
                         Text(
                             text = stringResource(R.string.transposition_badge),
                             style = MaterialTheme.typography.labelSmall,
@@ -429,27 +425,7 @@ private fun NodeNoveltyInspectorCard(
                 overflow = TextOverflow.Ellipsis,
             )
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                val nagOptions = listOf(
-                    "$1" to "!" to "btn_nag_exclam",
-                    "$3" to "!!" to "btn_nag_brilliant",
-                    "$5" to "!?" to "btn_nag_interesting",
-                    "$6" to "?!" to "btn_nag_dubious",
-                    "" to stringResource(R.string.nag_clear) to "btn_nag_clear",
-                )
-                nagOptions.forEach { (pair, tag) ->
-                    val (code, label) = pair
-                    FilterChip(
-                        selected = nagDraft == code,
-                        onClick = { onNagChange(code) },
-                        label = { Text(label) },
-                        modifier = Modifier.testTag(tag),
-                    )
-                }
-            }
+            NagSelectorRow(nagDraft = nagDraft, onNagChange = onNagChange)
 
             OutlinedTextField(
                 value = commentDraft,
@@ -463,75 +439,112 @@ private fun NodeNoveltyInspectorCard(
                     .testTag("input_novelty_note"),
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = onSave,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("btn_save_note"),
-                ) {
-                    Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.action_save_note), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                if (!node.isMainline) {
-                    OutlinedButton(
-                        onClick = onPromoteLine,
-                        modifier = Modifier.testTag("btn_promote_line"),
-                    ) {
-                        Icon(
-                            Icons.Outlined.VerticalAlignTop,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.action_promote))
-                    }
-                }
-                IconButton(onClick = onDeleteBranch, modifier = Modifier.testTag("btn_delete_branch")) {
-                    Icon(
-                        Icons.Outlined.DeleteOutline,
-                        contentDescription = stringResource(R.string.cd_delete_branch),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-
-            OutlinedButton(
-                onClick = onRequestAiPlan,
-                enabled = !isLoadingAi,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("btn_ai_opening_plan"),
-            ) {
-                if (isLoadingAi) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(
-                        imageVector = if (isPro) Icons.Outlined.AutoAwesome else Icons.Outlined.Lock,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = if (isPro) {
-                        stringResource(R.string.action_ai_opening_plan)
-                    } else {
-                        stringResource(R.string.action_ai_opening_plan_pro)
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            InspectorActionButtons(
+                isMainline = node.isMainline,
+                isPro = isPro,
+                isLoadingAi = isLoadingAi,
+                onSave = onSave,
+                onPromoteLine = onPromoteLine,
+                onDeleteBranch = onDeleteBranch,
+                onRequestAiPlan = onRequestAiPlan,
+            )
 
             if (aiInsight != null) {
                 AiInsightCard(insight = aiInsight)
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NagSelectorRow(nagDraft: String, onNagChange: (String) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        val nagOptions = listOf(
+            "$1" to "!" to "btn_nag_exclam",
+            "$3" to "!!" to "btn_nag_brilliant",
+            "$5" to "!?" to "btn_nag_interesting",
+            "$6" to "?!" to "btn_nag_dubious",
+            "" to stringResource(R.string.nag_clear) to "btn_nag_clear",
+        )
+        nagOptions.forEach { (pair, tag) ->
+            val (code, label) = pair
+            FilterChip(
+                selected = nagDraft == code,
+                onClick = { onNagChange(code) },
+                label = { Text(label) },
+                modifier = Modifier.testTag(tag),
+            )
+        }
+    }
+}
+
+@Composable
+private fun InspectorActionButtons(
+    isMainline: Boolean,
+    isPro: Boolean,
+    isLoadingAi: Boolean,
+    onSave: () -> Unit,
+    onPromoteLine: () -> Unit,
+    onDeleteBranch: () -> Unit,
+    onRequestAiPlan: () -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            onClick = onSave,
+            modifier = Modifier
+                .weight(1f)
+                .testTag("btn_save_note"),
+        ) {
+            Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(stringResource(R.string.action_save_note), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (!isMainline) {
+            OutlinedButton(onClick = onPromoteLine, modifier = Modifier.testTag("btn_promote_line")) {
+                Icon(Icons.Outlined.VerticalAlignTop, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(R.string.action_promote))
+            }
+        }
+        IconButton(onClick = onDeleteBranch, modifier = Modifier.testTag("btn_delete_branch")) {
+            Icon(
+                Icons.Outlined.DeleteOutline,
+                contentDescription = stringResource(R.string.cd_delete_branch),
+                tint = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+
+    OutlinedButton(
+        onClick = onRequestAiPlan,
+        enabled = !isLoadingAi,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("btn_ai_opening_plan"),
+    ) {
+        if (isLoadingAi) {
+            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                imageVector = if (isPro) Icons.Outlined.AutoAwesome else Icons.Outlined.Lock,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = if (isPro) {
+                stringResource(R.string.action_ai_opening_plan)
+            } else {
+                stringResource(R.string.action_ai_opening_plan_pro)
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -555,10 +568,7 @@ private fun AiInsightCard(insight: OpeningPlanInsight) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Text(
-                text = insight.strategicSummary,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Text(text = insight.strategicSummary, style = MaterialTheme.typography.bodySmall)
             if (insight.pawnBreaks.isNotEmpty()) {
                 Text(
                     text = stringResource(R.string.ai_pawn_breaks, insight.pawnBreaks.joinToString(" • ")),

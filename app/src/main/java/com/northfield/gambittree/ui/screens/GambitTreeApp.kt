@@ -317,19 +317,7 @@ private fun ModeDetailPane(
     when (state.workspaceMode) {
         WorkspaceMode.TREE -> TreeWorkspacePane(
             state = state,
-            onStepStart = viewModel::goToStart,
-            onStepBack = viewModel::stepBack,
-            onStepForward = viewModel::stepForward,
-            onStepEnd = viewModel::goToEnd,
-            onToggleFlip = viewModel::toggleBoardFlip,
-            onToggleArrowMode = viewModel::toggleArrowDrawMode,
-            onToggleGraph = viewModel::toggleGraphCanvas,
-            onSelectNode = viewModel::selectNode,
-            onToggleCollapse = viewModel::toggleCollapseNode,
-            onSaveAnnotation = viewModel::saveNodeAnnotation,
-            onPromoteLine = viewModel::promoteSelectedVariation,
-            onDeleteBranch = viewModel::deleteSelectedBranch,
-            onRequestAiPlan = viewModel::requestAiOpeningPlan,
+            viewModel = viewModel,
             modifier = modifier,
         )
         WorkspaceMode.DRILL -> DrillWorkspacePane(

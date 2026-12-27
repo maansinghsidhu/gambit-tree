@@ -124,7 +124,7 @@ fun VariationTreeCanvas(
             for (item in layoutNodes) {
                 val left = item.x * scale + pan.x
                 val top = item.y * scale + pan.y
-                if (left > size.width || top > size.height || left + nodeW < 0 || top + nodeH < 0) continue
+                if (isOutsideBounds(left, top, nodeW, nodeH, size)) continue
                 val isSelected = item.node.id == selectedNodeId
                 val bg = when {
                     isSelected -> primaryColor
@@ -177,6 +177,14 @@ fun VariationTreeCanvas(
         }
     }
 }
+
+private fun isOutsideBounds(
+    left: Float,
+    top: Float,
+    nodeW: Float,
+    nodeH: Float,
+    viewport: Size,
+): Boolean = left > viewport.width || top > viewport.height || left + nodeW < 0 || top + nodeH < 0
 
 private fun layoutTree(
     nodes: List<ParsedPgnNode>,

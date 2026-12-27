@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -106,142 +107,160 @@ fun ChessBoardCanvas(
         val boardWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
         val sqSizePx = boardWidthPx / 8f
 
-        fun offsetToSquare(offset: Offset): Square? {
-            val col = (offset.x / sqSizePx).toInt().coerceIn(0, 7)
-            val row = (offset.y / sqSizePx).toInt().coerceIn(0, 7)
-            val file = if (isFlipped) 7 - col else col
-            val rank = if (isFlipped) row else 7 - row
-            return Square(file, rank)
-        }
-
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(isFlipped, isArrowDrawMode) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val down = awaitPointerEvent(PointerEventPass.Initial)
-                                .changes.firstOrNull { it.pressed } ?: continue
-                            val startPos = down.position
-                            val startSq = offsetToSquare(startPos)
-                            var movedFar = false
-                            var lastPos = startPos
-                            while (true) {
-                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                lastPos = change.position
-                                if (hypot(lastPos.x - startPos.x, lastPos.y - startPos.y) > sqSizePx * 0.35f) {
-                                    movedFar = true
-                                    dragStartSquare = startSq
-                                    dragCurrentOffset = lastPos
-                                }
-                                if (!change.pressed) {
-                                    if (movedFar && startSq != null) {
-                                        val endSq = offsetToSquare(lastPos)
-                                        if (endSq != null && endSq != startSq) {
-                                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            onDragAction(startSq, endSq)
-                                        }
-                                    }
-                                    dragStartSquare = null
-                                    dragCurrentOffset = null
-                                    break
-                                }
-                            }
-                        }
-                    }
-                },
+                .boardDragGesture(
+                    sqSizePx = sqSizePx,
+                    isFlipped = isFlipped,
+                    isArrowDrawMode = isArrowDrawMode,
+                    haptics = haptics,
+                    onDragStart = { sq, off ->
+                        dragStartSquare = sq
+                        dragCurrentOffset = off
+                    },
+                    onDragEnd = {
+                        dragStartSquare = null
+                        dragCurrentOffset = null
+                    },
+                    onDragAction = onDragAction,
+                ),
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val cell = size.width / 8f
-                drawSquares(
+                drawSquares(cell, isFlipped, selectedSquare, lastMoveFrom, lastMoveTo, showCoordinates, textMeasurer)
+                drawLegalMarkers(cell, isFlipped, position, legalTargets)
+                drawPieces(cell, isFlipped, position, if (!isArrowDrawMode) dragStartSquare else null)
+                drawVariationArrows(cell, isFlipped, arrows)
+                drawActiveDragOverlay(
                     cell = cell,
                     isFlipped = isFlipped,
-                    selectedSquare = selectedSquare,
-                    lastMoveFrom = lastMoveFrom,
-                    lastMoveTo = lastMoveTo,
-                    showCoordinates = showCoordinates,
-                    textMeasurer = textMeasurer,
-                )
-                drawLegalMarkers(
-                    cell = cell,
-                    isFlipped = isFlipped,
+                    isArrowDrawMode = isArrowDrawMode,
                     position = position,
-                    legalTargets = legalTargets,
+                    dragStart = dragStartSquare,
+                    dragPos = dragCurrentOffset,
                 )
-                drawPieces(
-                    cell = cell,
-                    isFlipped = isFlipped,
-                    position = position,
-                    hiddenSquare = if (!isArrowDrawMode) dragStartSquare else null,
-                )
-                drawVariationArrows(
-                    cell = cell,
-                    isFlipped = isFlipped,
-                    arrows = arrows,
-                )
-                val activeDragStart = dragStartSquare
-                val activeDragPos = dragCurrentOffset
-                if (activeDragStart != null && activeDragPos != null) {
-                    if (isArrowDrawMode) {
-                        val endSq = offsetToSquare(activeDragPos)
-                        if (endSq != null && endSq != activeDragStart) {
-                            drawSingleArrow(
-                                from = activeDragStart,
-                                to = endSq,
-                                color = BoardArrowUser,
-                                cell = cell,
-                                isFlipped = isFlipped,
-                            )
-                        }
-                    } else {
-                        position.pieceAt(activeDragStart)?.let { draggedPiece ->
-                            drawPieceAt(
-                                piece = draggedPiece,
-                                center = activeDragPos,
-                                cellSize = cell * 1.12f,
-                            )
-                        }
-                    }
-                }
             }
 
-            // Accessible deterministic square grid for tap-to-move, talkback & E2E
-            Column(modifier = Modifier.fillMaxSize()) {
-                for (row in 0..7) {
-                    val rank = if (isFlipped) row else 7 - row
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    ) {
-                        for (col in 0..7) {
-                            val file = if (isFlipped) 7 - col else col
-                            val sq = Square(file, rank)
-                            val sqPiece = position.pieceAt(sq)
-                            val sqDesc = if (sqPiece != null) {
-                                "${sq.algebraic} ${sqPiece.color.name.lowercase()} ${sqPiece.type.name.lowercase()}"
-                            } else {
-                                sq.algebraic
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight()
-                                    .testTag("board_sq_${sq.algebraic}")
-                                    .semantics { contentDescription = sqDesc }
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                    ) {
-                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onSquareTap(sq)
-                                    },
-                            )
+            BoardSquareGrid(
+                position = position,
+                isFlipped = isFlipped,
+                haptics = haptics,
+                onSquareTap = onSquareTap,
+            )
+        }
+    }
+}
+
+private fun Modifier.boardDragGesture(
+    sqSizePx: Float,
+    isFlipped: Boolean,
+    isArrowDrawMode: Boolean,
+    haptics: HapticFeedback,
+    onDragStart: (Square?, Offset) -> Unit,
+    onDragEnd: () -> Unit,
+    onDragAction: (Square, Square) -> Unit,
+): Modifier = pointerInput(isFlipped, isArrowDrawMode, sqSizePx) {
+    awaitPointerEventScope {
+        while (true) {
+            val down = awaitPointerEvent(PointerEventPass.Initial)
+                .changes.firstOrNull { it.pressed } ?: continue
+            val startPos = down.position
+            val startSq = offsetToSquare(startPos, sqSizePx, isFlipped)
+            var movedFar = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                val lastPos = change.position
+                if (hypot(lastPos.x - startPos.x, lastPos.y - startPos.y) > sqSizePx * 0.35f) {
+                    movedFar = true
+                    onDragStart(startSq, lastPos)
+                }
+                if (!change.pressed) {
+                    if (movedFar && startSq != null) {
+                        val endSq = offsetToSquare(lastPos, sqSizePx, isFlipped)
+                        if (endSq != null && endSq != startSq) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onDragAction(startSq, endSq)
                         }
                     }
+                    onDragEnd()
+                    break
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BoardSquareGrid(
+    position: ChessPosition,
+    isFlipped: Boolean,
+    haptics: HapticFeedback,
+    onSquareTap: (Square) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        for (row in 0..7) {
+            val rank = if (isFlipped) row else 7 - row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
+                for (col in 0..7) {
+                    val file = if (isFlipped) 7 - col else col
+                    val sq = Square(file, rank)
+                    val sqPiece = position.pieceAt(sq)
+                    val sqDesc = if (sqPiece != null) {
+                        "${sq.algebraic} ${sqPiece.color.name.lowercase()} ${sqPiece.type.name.lowercase()}"
+                    } else {
+                        sq.algebraic
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .testTag("board_sq_${sq.algebraic}")
+                            .semantics { contentDescription = sqDesc }
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                            ) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSquareTap(sq)
+                            },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun offsetToSquare(offset: Offset, sqSizePx: Float, isFlipped: Boolean): Square {
+    val col = (offset.x / sqSizePx).toInt().coerceIn(0, 7)
+    val row = (offset.y / sqSizePx).toInt().coerceIn(0, 7)
+    val file = if (isFlipped) 7 - col else col
+    val rank = if (isFlipped) row else 7 - row
+    return Square(file, rank)
+}
+
+private fun DrawScope.drawActiveDragOverlay(
+    cell: Float,
+    isFlipped: Boolean,
+    isArrowDrawMode: Boolean,
+    position: ChessPosition,
+    dragStart: Square?,
+    dragPos: Offset?,
+) {
+    if (dragStart == null || dragPos == null) return
+    if (isArrowDrawMode) {
+        val endSq = offsetToSquare(dragPos, cell, isFlipped)
+        if (endSq != dragStart) {
+            drawSingleArrow(dragStart, endSq, BoardArrowUser, cell, isFlipped)
+        }
+    } else {
+        position.pieceAt(dragStart)?.let { draggedPiece ->
+            drawPieceAt(draggedPiece, dragPos, cell * 1.12f)
         }
     }
 }
@@ -274,35 +293,44 @@ private fun DrawScope.drawSquares(
                 drawRect(color = BoardHighlightSelected, topLeft = topLeft, size = Size(cell, cell))
             }
             if (showCoordinates) {
-                val labelColor = if (isLight) Color(0xFF5D412A) else Color(0xFFF6EFE2)
-                if (col == 0) {
-                    drawText(
-                        textMeasurer = textMeasurer,
-                        text = ('1' + rank).toString(),
-                        topLeft = Offset(topLeft.x + cell * 0.06f, topLeft.y + cell * 0.04f),
-                        style = TextStyle(
-                            fontFamily = JetBrainsMono,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = labelColor,
-                        ),
-                    )
-                }
-                if (row == 7) {
-                    drawText(
-                        textMeasurer = textMeasurer,
-                        text = ('a' + file).toString(),
-                        topLeft = Offset(topLeft.x + cell * 0.78f, topLeft.y + cell * 0.74f),
-                        style = TextStyle(
-                            fontFamily = JetBrainsMono,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = labelColor,
-                        ),
-                    )
-                }
+                drawCoordLabel(col, row, file, rank, isLight, topLeft, cell, textMeasurer)
             }
         }
+    }
+}
+
+private fun DrawScope.drawCoordLabel(
+    col: Int,
+    row: Int,
+    file: Int,
+    rank: Int,
+    isLight: Boolean,
+    topLeft: Offset,
+    cell: Float,
+    textMeasurer: TextMeasurer,
+) {
+    val labelColor = if (isLight) Color(0xFF5D412A) else Color(0xFFF6EFE2)
+    val style = TextStyle(
+        fontFamily = JetBrainsMono,
+        fontSize = 9.sp,
+        fontWeight = FontWeight.Bold,
+        color = labelColor,
+    )
+    if (col == 0) {
+        drawText(
+            textMeasurer = textMeasurer,
+            text = ('1' + rank).toString(),
+            topLeft = Offset(topLeft.x + cell * 0.06f, topLeft.y + cell * 0.04f),
+            style = style,
+        )
+    }
+    if (row == 7) {
+        drawText(
+            textMeasurer = textMeasurer,
+            text = ('a' + file).toString(),
+            topLeft = Offset(topLeft.x + cell * 0.78f, topLeft.y + cell * 0.74f),
+            style = style,
+        )
     }
 }
 
@@ -316,18 +344,9 @@ private fun DrawScope.drawLegalMarkers(
     for (sq in legalTargets) {
         val center = squareCenter(sq, cell, isFlipped)
         if (position.pieceAt(sq) != null) {
-            drawCircle(
-                color = dotColor,
-                radius = cell * 0.42f,
-                center = center,
-                style = Stroke(width = cell * 0.09f),
-            )
+            drawCircle(color = dotColor, radius = cell * 0.42f, center = center, style = Stroke(width = cell * 0.09f))
         } else {
-            drawCircle(
-                color = dotColor,
-                radius = cell * 0.16f,
-                center = center,
-            )
+            drawCircle(color = dotColor, radius = cell * 0.16f, center = center)
         }
     }
 }
@@ -352,84 +371,47 @@ private fun DrawScope.drawPieceAt(piece: Piece, center: Offset, cellSize: Float)
     val detail = if (piece.color == PieceColor.WHITE) Color(0xFF5A4331) else Color(0xFFC9BEA8)
     val s = cellSize * 0.38f
     val strokeStyle = Stroke(width = (cellSize * 0.036f).coerceAtLeast(1.5f), join = StrokeJoin.Round)
+    val path = buildPiecePath(piece.type, center, s)
 
-    val path = Path()
-    when (piece.type) {
+    drawPieceExtrasBefore(piece.type, center, s, cellSize, fill, stroke, detail, strokeStyle)
+    drawPath(path = path, color = fill, style = Fill)
+    drawPath(path = path, color = stroke, style = strokeStyle)
+    if (piece.type == PieceType.BISHOP) {
+        drawLine(
+            color = detail,
+            start = Offset(center.x - s * 0.14f, center.y - s * 0.22f),
+            end = Offset(center.x + s * 0.14f, center.y + s * 0.06f),
+            strokeWidth = cellSize * 0.03f,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+private fun DrawScope.drawPieceExtrasBefore(
+    type: PieceType,
+    center: Offset,
+    s: Float,
+    cellSize: Float,
+    fill: Color,
+    stroke: Color,
+    detail: Color,
+    strokeStyle: Stroke,
+) {
+    when (type) {
         PieceType.PAWN -> {
             drawCircle(fill, radius = s * 0.36f, center = Offset(center.x, center.y - s * 0.42f))
             drawCircle(stroke, radius = s * 0.36f, center = Offset(center.x, center.y - s * 0.42f), style = strokeStyle)
-            path.moveTo(center.x - s * 0.56f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.56f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.28f, center.y - s * 0.06f)
-            path.lineTo(center.x - s * 0.28f, center.y - s * 0.06f)
-            path.close()
-        }
-        PieceType.ROOK -> {
-            path.moveTo(center.x - s * 0.62f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.62f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.46f, center.y + s * 0.44f)
-            path.lineTo(center.x + s * 0.44f, center.y - s * 0.35f)
-            path.lineTo(center.x + s * 0.58f, center.y - s * 0.35f)
-            path.lineTo(center.x + s * 0.58f, center.y - s * 0.74f)
-            path.lineTo(center.x + s * 0.26f, center.y - s * 0.74f)
-            path.lineTo(center.x + s * 0.26f, center.y - s * 0.52f)
-            path.lineTo(center.x + s * 0.08f, center.y - s * 0.52f)
-            path.lineTo(center.x + s * 0.08f, center.y - s * 0.74f)
-            path.lineTo(center.x - s * 0.08f, center.y - s * 0.74f)
-            path.lineTo(center.x - s * 0.08f, center.y - s * 0.52f)
-            path.lineTo(center.x - s * 0.26f, center.y - s * 0.52f)
-            path.lineTo(center.x - s * 0.26f, center.y - s * 0.74f)
-            path.lineTo(center.x - s * 0.58f, center.y - s * 0.74f)
-            path.lineTo(center.x - s * 0.58f, center.y - s * 0.35f)
-            path.lineTo(center.x - s * 0.44f, center.y - s * 0.35f)
-            path.lineTo(center.x - s * 0.46f, center.y + s * 0.44f)
-            path.close()
-        }
-        PieceType.KNIGHT -> {
-            path.moveTo(center.x - s * 0.60f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.62f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.52f, center.y - s * 0.16f)
-            path.lineTo(center.x + s * 0.24f, center.y - s * 0.68f)
-            path.lineTo(center.x + s * 0.02f, center.y - s * 0.84f)
-            path.lineTo(center.x - s * 0.16f, center.y - s * 0.60f)
-            path.lineTo(center.x - s * 0.62f, center.y - s * 0.26f)
-            path.lineTo(center.x - s * 0.48f, center.y + s * 0.04f)
-            path.lineTo(center.x - s * 0.08f, center.y - s * 0.04f)
-            path.lineTo(center.x - s * 0.42f, center.y + s * 0.48f)
-            path.close()
         }
         PieceType.BISHOP -> {
-            path.moveTo(center.x - s * 0.58f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.58f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.34f, center.y + s * 0.32f)
-            path.lineTo(center.x + s * 0.42f, center.y - s * 0.18f)
-            path.lineTo(center.x, center.y - s * 0.74f)
-            path.lineTo(center.x - s * 0.42f, center.y - s * 0.18f)
-            path.lineTo(center.x - s * 0.34f, center.y + s * 0.32f)
-            path.close()
             drawCircle(fill, radius = s * 0.14f, center = Offset(center.x, center.y - s * 0.84f))
             drawCircle(stroke, radius = s * 0.14f, center = Offset(center.x, center.y - s * 0.84f), style = strokeStyle)
         }
         PieceType.QUEEN -> {
-            path.moveTo(center.x - s * 0.60f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.60f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.74f, center.y - s * 0.46f)
-            path.lineTo(center.x + s * 0.34f, center.y - s * 0.08f)
-            path.lineTo(center.x + s * 0.24f, center.y - s * 0.66f)
-            path.lineTo(center.x, center.y - s * 0.12f)
-            path.lineTo(center.x - s * 0.24f, center.y - s * 0.66f)
-            path.lineTo(center.x - s * 0.34f, center.y - s * 0.08f)
-            path.lineTo(center.x - s * 0.74f, center.y - s * 0.46f)
-            path.close()
             val tips = listOf(-0.74f to -0.52f, -0.24f to -0.72f, 0.24f to -0.72f, 0.74f to -0.52f)
             tips.forEach { (dx, dy) ->
-                drawCircle(fill, radius = s * 0.11f, center = Offset(center.x + s * dx, center.y + s * dy))
-                drawCircle(
-                    stroke,
-                    radius = s * 0.11f,
-                    center = Offset(center.x + s * dx, center.y + s * dy),
-                    style = strokeStyle,
-                )
+                val c = Offset(center.x + s * dx, center.y + s * dy)
+                drawCircle(fill, radius = s * 0.11f, center = c)
+                drawCircle(stroke, radius = s * 0.11f, center = c, style = strokeStyle)
             }
         }
         PieceType.KING -> {
@@ -447,26 +429,47 @@ private fun DrawScope.drawPieceAt(piece: Piece, center: Offset, cellSize: Float)
                 strokeWidth = cellSize * 0.055f,
                 cap = StrokeCap.Round,
             )
-            path.moveTo(center.x - s * 0.60f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.60f, center.y + s * 0.78f)
-            path.lineTo(center.x + s * 0.72f, center.y - s * 0.18f)
-            path.lineTo(center.x + s * 0.30f, center.y - s * 0.46f)
-            path.lineTo(center.x, center.y - s * 0.22f)
-            path.lineTo(center.x - s * 0.30f, center.y - s * 0.46f)
-            path.lineTo(center.x - s * 0.72f, center.y - s * 0.18f)
-            path.close()
         }
+        else -> Unit
     }
-    drawPath(path = path, color = fill, style = Fill)
-    drawPath(path = path, color = stroke, style = strokeStyle)
-    if (piece.type == PieceType.BISHOP) {
-        drawLine(
-            color = detail,
-            start = Offset(center.x - s * 0.14f, center.y - s * 0.22f),
-            end = Offset(center.x + s * 0.14f, center.y + s * 0.06f),
-            strokeWidth = cellSize * 0.03f,
-            cap = StrokeCap.Round,
+}
+
+private fun buildPiecePath(type: PieceType, center: Offset, s: Float): Path {
+    val coords = when (type) {
+        PieceType.PAWN -> listOf(-0.56f to 0.78f, 0.56f to 0.78f, 0.28f to -0.06f, -0.28f to -0.06f)
+        PieceType.ROOK -> listOf(
+            -0.62f to 0.78f, 0.62f to 0.78f, 0.46f to 0.44f, 0.44f to -0.35f,
+            0.58f to -0.35f, 0.58f to -0.74f, 0.26f to -0.74f, 0.26f to -0.52f,
+            0.08f to -0.52f, 0.08f to -0.74f, -0.08f to -0.74f, -0.08f to -0.52f,
+            -0.26f to -0.52f, -0.26f to -0.74f, -0.58f to -0.74f, -0.58f to -0.35f,
+            -0.44f to -0.35f, -0.46f to 0.44f,
         )
+        PieceType.KNIGHT -> listOf(
+            -0.60f to 0.78f, 0.62f to 0.78f, 0.52f to -0.16f, 0.24f to -0.68f,
+            0.02f to -0.84f, -0.16f to -0.60f, -0.62f to -0.26f, -0.48f to 0.04f,
+            -0.08f to -0.04f, -0.42f to 0.48f,
+        )
+        PieceType.BISHOP -> listOf(
+            -0.58f to 0.78f, 0.58f to 0.78f, 0.34f to 0.32f, 0.42f to -0.18f,
+            0.0f to -0.74f, -0.42f to -0.18f, -0.34f to 0.32f,
+        )
+        PieceType.QUEEN -> listOf(
+            -0.60f to 0.78f, 0.60f to 0.78f, 0.74f to -0.46f, 0.34f to -0.08f,
+            0.24f to -0.66f, 0.0f to -0.12f, -0.24f to -0.66f, -0.34f to -0.08f,
+            -0.74f to -0.46f,
+        )
+        PieceType.KING -> listOf(
+            -0.60f to 0.78f, 0.60f to 0.78f, 0.72f to -0.18f, 0.30f to -0.46f,
+            0.0f to -0.22f, -0.30f to -0.46f, -0.72f to -0.18f,
+        )
+    }
+    return Path().apply {
+        coords.forEachIndexed { idx, (dx, dy) ->
+            val px = center.x + s * dx
+            val py = center.y + s * dy
+            if (idx == 0) moveTo(px, py) else lineTo(px, py)
+        }
+        close()
     }
 }
 
@@ -503,22 +506,10 @@ private fun DrawScope.drawSingleArrow(
         x = end.x - headLen * 0.65f * cos(angle),
         y = end.y - headLen * 0.65f * sin(angle),
     )
-    drawLine(
-        color = color,
-        start = start,
-        end = shaftEnd,
-        strokeWidth = cell * 0.13f,
-        cap = StrokeCap.Round,
-    )
+    drawLine(color = color, start = start, end = shaftEnd, strokeWidth = cell * 0.13f, cap = StrokeCap.Round)
     val wingAngle = Math.toRadians(28.0).toFloat()
-    val p1 = Offset(
-        x = end.x - headLen * cos(angle - wingAngle),
-        y = end.y - headLen * sin(angle - wingAngle),
-    )
-    val p2 = Offset(
-        x = end.x - headLen * cos(angle + wingAngle),
-        y = end.y - headLen * sin(angle + wingAngle),
-    )
+    val p1 = Offset(end.x - headLen * cos(angle - wingAngle), end.y - headLen * sin(angle - wingAngle))
+    val p2 = Offset(end.x - headLen * cos(angle + wingAngle), end.y - headLen * sin(angle + wingAngle))
     val head = Path().apply {
         moveTo(end.x, end.y)
         lineTo(p1.x, p1.y)

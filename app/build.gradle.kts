@@ -9,11 +9,12 @@ plugins {
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) {
-        keystorePropertiesFile.inputStream().use { load(it) }
+val keystoreProperties =
+    Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            keystorePropertiesFile.inputStream().use { load(it) }
+        }
     }
-}
 
 android {
     namespace = "com.northfield.gambittree"
@@ -41,11 +42,12 @@ android {
             val envKeyPass = System.getenv("PLAY_KEY_PASSWORD")
 
             val propFile = keystoreProperties.getProperty("storeFile")
-            val resolvedFile = when {
-                !envPath.isNullOrBlank() -> file(envPath)
-                !propFile.isNullOrBlank() -> rootProject.file(propFile)
-                else -> null
-            }
+            val resolvedFile =
+                when {
+                    !envPath.isNullOrBlank() -> file(envPath)
+                    !propFile.isNullOrBlank() -> rootProject.file(propFile)
+                    else -> null
+                }
 
             if (resolvedFile != null && resolvedFile.exists()) {
                 storeFile = resolvedFile

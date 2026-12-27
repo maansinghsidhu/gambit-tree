@@ -36,6 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.gambittree.R
+import com.northfield.gambittree.domain.BranchAccuracyStat
+import com.northfield.gambittree.domain.TranspositionGroup
 import com.northfield.gambittree.ui.GambitTreeUiState
 
 @Composable
@@ -56,171 +58,171 @@ fun MatrixWorkspacePane(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (!isPro) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
+            MatrixProBanner(onOpenPaywall = onOpenPaywall)
+        }
+        TranspositionsCard(transpositions = state.transpositions)
+        AccuracyHeatmapCard(
+            stats = if (isPro) state.branchStats else state.branchStats.take(6),
+            onSelectNode = onSelectNode,
+        )
+        MatrixExportRow(onExportPdf = onExportPdf, onExportZip = onExportZip)
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun MatrixProBanner(onOpenPaywall: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.Lock, contentDescription = null)
+                Text(text = stringResource(R.string.matrix_pro_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(text = stringResource(R.string.matrix_pro_subtitle), style = MaterialTheme.typography.bodySmall)
+            Button(
+                onClick = onOpenPaywall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("btn_unlock_pro_matrix"),
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(Icons.Outlined.Lock, contentDescription = null)
-                        Text(
-                            text = stringResource(R.string.matrix_pro_title),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.matrix_pro_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Button(
-                        onClick = onOpenPaywall,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("btn_unlock_pro_matrix"),
-                    ) {
-                        Text(stringResource(R.string.action_unlock_pro))
-                    }
-                }
+                Text(stringResource(R.string.action_unlock_pro))
             }
         }
+    }
+}
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+@Composable
+private fun TranspositionsCard(transpositions: List<TranspositionGroup>) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.matrix_transpositions_title, transpositions.size),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            if (transpositions.isEmpty()) {
                 Text(
-                    text = stringResource(R.string.matrix_transpositions_title, state.transpositions.size),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = stringResource(R.string.matrix_no_transpositions),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (state.transpositions.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.matrix_no_transpositions),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    state.transpositions.take(8).forEach { group ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.fillMaxWidth(),
+            } else {
+                transpositions.take(8).forEach { group ->
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.weight(1f),
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.SwapHoriz,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                    Text(
-                                        text = group.nodes.joinToString(" / ") { "${(it.ply + 1) / 2}.${it.san}" },
-                                        style = MaterialTheme.typography.labelLarge,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
+                                Icon(
+                                    Icons.Outlined.SwapHoriz,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
                                 Text(
-                                    text = stringResource(R.string.matrix_paths_count, group.nodes.size),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary,
+                                    text = group.nodes.joinToString(" / ") { "${(it.ply + 1) / 2}.${it.san}" },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            Text(
+                                text = stringResource(R.string.matrix_paths_count, group.nodes.size),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
                         }
                     }
                 }
             }
         }
+    }
+}
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.matrix_heatmap_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                val visibleStats = if (isPro) state.branchStats else state.branchStats.take(6)
-                visibleStats.forEach { stat ->
-                    val heatColor = when {
-                        stat.attempts == 0 -> MaterialTheme.colorScheme.surfaceContainerHigh
-                        stat.accuracyPercent >= 80 -> MaterialTheme.colorScheme.secondaryContainer
-                        stat.accuracyPercent >= 50 -> MaterialTheme.colorScheme.primaryContainer
-                        else -> MaterialTheme.colorScheme.errorContainer
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(heatColor)
-                            .clickable { onSelectNode(stat.nodeId) }
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "${(stat.ply + 1) / 2}.${stat.san}",
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        Text(
-                            text = if (stat.attempts == 0) {
-                                stringResource(R.string.matrix_unreviewed)
-                            } else {
-                                stringResource(
-                                    R.string.matrix_accuracy_format,
-                                    stat.accuracyPercent,
-                                    stat.intervalDays,
-                                )
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
+@Composable
+private fun AccuracyHeatmapCard(
+    stats: List<BranchAccuracyStat>,
+    onSelectNode: (String) -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text = stringResource(R.string.matrix_heatmap_title), style = MaterialTheme.typography.titleMedium)
+            stats.forEach { stat ->
+                val heatColor = when {
+                    stat.attempts == 0 -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    stat.accuracyPercent >= 80 -> MaterialTheme.colorScheme.secondaryContainer
+                    stat.accuracyPercent >= 50 -> MaterialTheme.colorScheme.primaryContainer
+                    else -> MaterialTheme.colorScheme.errorContainer
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(heatColor)
+                        .clickable { onSelectNode(stat.nodeId) }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(text = "${(stat.ply + 1) / 2}.${stat.san}", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = if (stat.attempts == 0) {
+                            stringResource(R.string.matrix_unreviewed)
+                        } else {
+                            stringResource(R.string.matrix_accuracy_format, stat.accuracyPercent, stat.intervalDays)
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
             }
         }
+    }
+}
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+@Composable
+private fun MatrixExportRow(onExportPdf: () -> Unit, onExportZip: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = onExportPdf,
+            modifier = Modifier
+                .weight(1f)
+                .testTag("btn_export_pdf_booklet"),
         ) {
-            OutlinedButton(
-                onClick = onExportPdf,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("btn_export_pdf_booklet"),
-            ) {
-                Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.action_export_pdf), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            OutlinedButton(
-                onClick = onExportZip,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("btn_export_batch_zip"),
-            ) {
-                Icon(Icons.Outlined.FolderZip, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.action_export_zip), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(stringResource(R.string.action_export_pdf), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        OutlinedButton(
+            onClick = onExportZip,
+            modifier = Modifier
+                .weight(1f)
+                .testTag("btn_export_batch_zip"),
+        ) {
+            Icon(Icons.Outlined.FolderZip, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(stringResource(R.string.action_export_zip), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
