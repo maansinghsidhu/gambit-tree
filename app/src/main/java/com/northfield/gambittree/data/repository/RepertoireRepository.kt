@@ -25,9 +25,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-class RepertoireLimitExceededException : IllegalStateException(
-    "Free tier supports 1 White and 1 Black repertoire book.",
-)
+class RepertoireLimitExceededException :
+    IllegalStateException("Free tier supports 1 White and 1 Black book.")
 
 data class BackupSnapshot(
     val books: List<RepertoireBookEntity>,

@@ -39,10 +39,16 @@ class GambitTreeUiTest {
         composeRule.onNodeWithTag("tree_node_0").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("tab_drill").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("drill_due_count").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("drill_due_count").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_drill_hint").performClick()
 
         composeRule.onNodeWithTag("tab_matrix").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("btn_unlock_pro_matrix").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("btn_unlock_pro_matrix").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_unlock_pro_matrix").performClick()
 

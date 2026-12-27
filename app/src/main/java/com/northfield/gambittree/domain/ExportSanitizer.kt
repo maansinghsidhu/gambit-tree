@@ -4,15 +4,14 @@ object ExportSanitizer {
     private val formulaTriggers = charArrayOf('=', '+', '-', '@', '\t', '\r')
 
     fun sanitizeCsvCell(raw: String): String {
-        val trimmedStart = raw.trimStart()
-        val needsPrefix = raw.isNotEmpty() && (
-            raw[0] in formulaTriggers ||
-                (trimmedStart.isNotEmpty() && trimmedStart[0] in formulaTriggers)
-            )
+        val needsPrefix = startsWithFormula(raw) || startsWithFormula(raw.trimStart())
         val safe = if (needsPrefix) "'$raw" else raw
         val escaped = safe.replace("\"", "\"\"")
         return "\"$escaped\""
     }
+
+    private fun startsWithFormula(text: String): Boolean =
+        text.isNotEmpty() && text[0] in formulaTriggers
 
     fun buildCsvReport(bookTitle: String, nodes: List<ParsedPgnNode>): String {
         val sb = StringBuilder()
