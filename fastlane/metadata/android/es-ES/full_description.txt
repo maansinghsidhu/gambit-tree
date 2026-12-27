@@ -1,0 +1,19 @@
+Construye, entrena y domina tu repertorio de aperturas de ajedrez sin conexión con GambitTree.
+
+GambitTree combina un tablero vectorial interactivo, un árbol de variantes PGN colapsable con zoom por pellizco y un entrenador de repetición espaciada SM-2 en un espacio de trabajo enfocado de nogal y pizarra, sin anuncios y sin inicio de sesión obligatorio.
+
+FUNCIONES PRINCIPALES (100% OFFLINE)
+• Tablero interactivo y árbol colapsable: arrastra o toca piezas con validación completa de movimientos legales, anotaciones de flechas tácticas, copia FEN y expansión instantánea de ramas.
+• Importación y exportación PGN anidada: importa archivos PGN o texto sin formato desde otras apps mediante el objetivo compartido de Android, preservando variaciones anidadas (RAV), glifos NAG (!, ?, !!, !?) y notas de novedades personales.
+• Entrenamiento SM-2 de repetición espaciada: entrena un repertorio completo de blancas y otro de negras con profundidad ilimitada de movimientos, respuestas automáticas del oponente, pistas y seguimiento de rachas diarias.
+• Alertas de transposición Zobrist: detecta automáticamente posiciones FEN compartidas alcanzadas mediante distintos órdenes de movimientos.
+• Widget de pantalla de inicio Glance y accesos directos: salta directamente a las líneas pendientes desde tu pantalla de inicio.
+
+FUNCIONES DE GAMBITTREE PRO
+• Entrenador de aperturas Gemini 2.5 Flash: genera planes estructurados de ruptura de peones en el medio juego, motivos tácticos y advertencias de celadas para cualquier nodo FEN.
+• Libros de repertorio ilimitados y mapa de calor de precisión: gestiona múltiples repertorios de blancas y negras e inspecciona matrices de precisión por variación y transposición.
+• Folletos de estudio en PDF y exportación ZIP por lotes: imprime o comparte folletos de estudio limpios para torneos y archivos PGN/CSV de varios capítulos.
+• Sincronización en la nube opcional: respalda repertorios y el progreso SM-2 de forma segura con Google Sign-In.
+
+PRIVACIDAD Y TRANSPARENCIA
+Sin anuncios, sin rastreadores de comportamiento y sin requerir permisos confidenciales en el dispositivo.

@@ -1,0 +1,15 @@
+Bangun, latih, dan kuasai repertoar pembukaan catur Anda secara offline dengan GambitTree.
+
+GambitTree menggabungkan papan catur vektor interaktif, pohon variasi PGN yang dapat dicubit dan dilipat, serta pelatih pengulangan berjarak SM-2 dalam satu ruang kerja—tanpa iklan dan tanpa login wajib.
+
+FITUR GRATIS UTAMA (100% OFFLINE)
+• Papan Interaktif & Pohon Terlipat: Seret atau ketuk bidak dengan validasi langkah sah penuh, anotasi panah taktis, salin FEN, dan perluasan cabang instan.
+• Impor & Ekspor PGN Bertingkat: Impor file PGN atau teks langsung dari aplikasi lain via Android Share Target, mempertahankan variasi bersarang (RAV) dan catatan pribadi.
+• Latihan Pengulangan Berjarak SM-2: Latih satu repertoar Putih dan satu Hitam dengan kedalaman langkah tak terbatas, pemutaran otomatis langkah lawan, dan pelacakan rentetan harian.
+• Peringatan Transposisi Zobrist: Deteksi posisi FEN yang sama yang dicapai melalui urutan langkah berbeda secara otomatis.
+
+FITUR GAMBITTREE PRO
+• Pelatih Pembukaan Gemini 2.5 Flash: Hasilkan rencana dobrak pion middlegame terstruktur, motif taktis, dan peringatan jebakan untuk simpul FEN apa pun.
+• Buku Repertoar Tak Terbatas & Peta Panas Keakuratan: Kelola beberapa repertoar Putih dan Hitam serta periksa matriks keakuratan variasi.
+• Buku Studi PDF & Ekspor ZIP Batch.
+• Cadangan Awan Opsional melalui Google Sign-In.

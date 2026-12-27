@@ -1,0 +1,19 @@
+Build, drill, and master your chess opening repertoire offline with GambitTree.
+
+GambitTree combines an interactive vector chessboard, a pinch-zoomable collapsible PGN variation tree, and an SM-2 spaced-repetition trainer in one focused Tournament Walnut & Slate workspace—with zero ads and zero forced login.
+
+CORE FREE FEATURES (100% OFFLINE)
+• Interactive Board & Collapsible Tree: Drag or tap pieces with full legal-move validation, tactical arrow annotations, FEN copy, and instant branch collapse/expand.
+• Nested PGN Import & Export: Import PGN files or raw PGN text straight from other apps via Android Share Target, preserving nested variations (RAV), NAG glyphs (!, ?, !!, !?), and personal novelty notes.
+• SM-2 Spaced-Repetition Drill: Train one complete White and one complete Black repertoire with unlimited move depth, auto-playing opponent moves, hints, and daily streak tracking.
+• Zobrist Transposition Alerts: Spot shared FEN positions reached via different move orders automatically.
+• Glance Home Screen Widget & App Shortcuts: Jump straight into due lines from your home screen.
+
+GAMBITTREE PRO FEATURES
+• Gemini 2.5 Flash Opening Coach: Generate structured middlegame pawn-break plans, tactical motifs, and sideline trap warnings for any FEN node.
+• Unlimited Repertoire Books & Accuracy Heatmap: Manage multiple White and Black repertoires and inspect accuracy-by-variation and transposition matrices.
+• PDF Study Booklets & Batch ZIP Export: Print or share clean tournament study booklets and multi-chapter PGN/CSV archives.
+• Optional Multi-Device Cloud Sync: Back up repertoires and SM-2 progress securely with Google Sign-In.
+
+PRIVACY & TRANSPARENCY
+No ads, no behavioral trackers, and zero sensitive device permissions required.

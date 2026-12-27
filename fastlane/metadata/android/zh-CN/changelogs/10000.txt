@@ -1,0 +1,5 @@
+GambitTree v1.0.0 初始版本发布：
+- 分屏交互式矢量棋盘与支持双指缩放的可折叠 PGN 走法树
+- 嵌套 PGN 导入/导出、Android 分享目标接收器及 Zobrist 转位检测器
+- 离线 SM-2 间隔重复训练器及 Glance 桌面小部件
+- 包含 Gemini 2.5 Flash 开局计划、PDF 学习手册及可选云端备份的 GambitTree Pro

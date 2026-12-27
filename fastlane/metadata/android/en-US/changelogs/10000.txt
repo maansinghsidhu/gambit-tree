@@ -1,0 +1,5 @@
+Initial release of GambitTree v1.0.0:
+- Split-pane interactive vector chessboard & pinch-zoomable collapsible PGN move tree
+- Nested PGN import/export, Android Share Target receiver, and Zobrist transposition detector
+- Offline SM-2 spaced-repetition drill trainer & Glance home screen widget
+- GambitTree Pro with Gemini 2.5 Flash opening plans, PDF study booklets, and optional cloud backup

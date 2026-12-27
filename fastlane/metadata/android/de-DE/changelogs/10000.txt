@@ -1,0 +1,5 @@
+Erstveröffentlichung von GambitTree v1.0.0:
+- Geteiltes interaktives Vektor-Schachbrett & pinch-zoombarer, ausklappbarer PGN-Zweigbaum
+- Verschachtelter PGN-Import/Export, Android Share Target & Zobrist-Transpositionsdetektor
+- Offline SM-2 Intervalltraining-Trainer & Glance Startbildschirm-Widget
+- GambitTree Pro mit Gemini 2.5 Flash Eröffnungsplänen, PDF-Studienheften & optionalem Cloud-Backup

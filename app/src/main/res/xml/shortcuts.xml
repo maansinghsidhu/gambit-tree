@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_drill"
+        android:shortcutId="start_drill"
+        android:shortcutLongLabel="@string/shortcut_drill_long"
+        android:shortcutShortLabel="@string/shortcut_drill_short">
+        <intent
+            android:action="com.northfield.gambittree.ACTION_START_DRILL"
+            android:targetClass="com.northfield.gambittree.MainActivity"
+            android:targetPackage="com.northfield.gambittree" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_import"
+        android:shortcutId="import_pgn"
+        android:shortcutLongLabel="@string/shortcut_import_long"
+        android:shortcutShortLabel="@string/shortcut_import_short">
+        <intent
+            android:action="com.northfield.gambittree.ACTION_IMPORT_PGN"
+            android:targetClass="com.northfield.gambittree.MainActivity"
+            android:targetPackage="com.northfield.gambittree" />
+    </shortcut>
+</shortcuts>
