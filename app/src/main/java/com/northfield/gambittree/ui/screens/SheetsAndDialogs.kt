@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +79,7 @@ fun BookSwitcherSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = { viewModel.setSheetVisibility(bookSwitcher = false) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             modifier = Modifier
@@ -252,6 +254,7 @@ fun ImportPgnSheet(
 
     ModalBottomSheet(
         onDismissRequest = { viewModel.setSheetVisibility(importPgn = false) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             modifier = Modifier
@@ -343,6 +346,7 @@ fun ExportSheet(
     val clipboard = LocalClipboardManager.current
     ModalBottomSheet(
         onDismissRequest = { viewModel.setSheetVisibility(export = false) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             modifier = Modifier
@@ -415,6 +419,7 @@ fun PaywallSheet(
     val billing = state.billingState
     ModalBottomSheet(
         onDismissRequest = { viewModel.setSheetVisibility(paywall = false) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             modifier = Modifier
@@ -542,6 +547,7 @@ fun SettingsSheet(
 
     ModalBottomSheet(
         onDismissRequest = { viewModel.setSheetVisibility(settings = false) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
             modifier = Modifier
