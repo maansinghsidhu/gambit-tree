@@ -5,8 +5,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.gambittree.ui.screens.GambitTreeApp
 import org.junit.Rule
@@ -30,25 +32,18 @@ class GambitTreeUiTest {
             GambitTreeApp(viewModel = vm)
         }
 
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("tree_node_0").fetchSemanticsNodes().isNotEmpty()
-        }
-
+        waitForTag("tree_node_0", vm)
         composeRule.onNodeWithTag("chess_board_canvas").assertIsDisplayed()
         composeRule.onNodeWithTag("variation_tree_canvas").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("tree_node_0").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("tab_drill").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("drill_due_count").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForTag("drill_due_count", vm)
         composeRule.onNodeWithTag("drill_due_count").assertIsDisplayed()
         composeRule.onNodeWithTag("btn_drill_hint").performClick()
 
         composeRule.onNodeWithTag("tab_matrix").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("btn_unlock_pro_matrix").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForTag("btn_unlock_pro_matrix", vm)
         composeRule.onNodeWithTag("btn_unlock_pro_matrix").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_export_pdf_booklet").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("btn_export_batch_zip").performScrollTo().assertIsDisplayed()
@@ -59,14 +54,25 @@ class GambitTreeUiTest {
         }
 
         composeRule.onNodeWithTag("tab_tree").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("btn_ai_opening_plan").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForTag("btn_ai_opening_plan", vm)
         composeRule.onNodeWithTag("btn_ai_opening_plan").performScrollTo().performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("ai_insight_card").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForTag("ai_insight_card", vm)
         composeRule.onNodeWithTag("ai_insight_card").performScrollTo().assertIsDisplayed()
         vm.setDebugProPreview(false)
+    }
+
+    private fun waitForTag(tag: String, vm: GambitTreeViewModel) {
+        runCatching {
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+            }
+        }.onFailure { err ->
+            val state = vm.uiState.value
+            val tree = composeRule.onRoot().printToString()
+            throw AssertionError(
+                "Missing tag=$tag mode=${state.workspaceMode} isPro=${state.billingState.isPro}\n$tree",
+                err,
+            )
+        }
     }
 }
