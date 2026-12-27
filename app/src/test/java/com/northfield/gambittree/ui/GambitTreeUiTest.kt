@@ -69,10 +69,9 @@ class GambitTreeUiTest {
         }.onFailure { err ->
             val state = vm.uiState.value
             val tree = composeRule.onRoot().printToString()
-            throw AssertionError(
-                "Missing tag=$tag mode=${state.workspaceMode} isPro=${state.billingState.isPro}\n$tree",
-                err,
-            )
+            val msg = "Missing tag=$tag mode=${state.workspaceMode} isPro=${state.billingState.isPro}\n$tree"
+            println(msg)
+            throw AssertionError(msg, err)
         }
     }
 }
