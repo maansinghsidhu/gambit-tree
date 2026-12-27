@@ -34,6 +34,7 @@ import com.northfield.gambittree.domain.RepertoireTreeAnalyzer
 import com.northfield.gambittree.domain.Sm2State
 import com.northfield.gambittree.domain.Square
 import com.northfield.gambittree.domain.TranspositionGroup
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,7 +46,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 enum class WorkspaceMode {
     TREE,

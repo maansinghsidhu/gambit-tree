@@ -240,6 +240,7 @@ private fun SplitPaneWorkspace(
 ) {
     BoxWithConstraints(modifier = modifier) {
         val isWide = maxWidth >= 600.dp
+        val availableHeight = maxHeight
         if (isWide) {
             Row(
                 modifier = Modifier
@@ -273,7 +274,7 @@ private fun SplitPaneWorkspace(
             }
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
-                val maxBoardHeight = (maxHeight * 0.44f).coerceAtLeast(220.dp).coerceAtMost(350.dp)
+                val maxBoardHeight = (availableHeight * 0.44f).coerceAtLeast(220.dp).coerceAtMost(350.dp)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

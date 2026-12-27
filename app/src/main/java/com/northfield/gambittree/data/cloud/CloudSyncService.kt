@@ -46,7 +46,7 @@ class CloudSyncService(
     private fun authInstance(): FirebaseAuth? {
         if (!isConfigured()) return null
         return FirebaseAuth.getInstance().apply {
-            tenantId = BuildConfig.FIREBASE_TENANT_ID
+            setTenantId(BuildConfig.FIREBASE_TENANT_ID)
         }
     }
 

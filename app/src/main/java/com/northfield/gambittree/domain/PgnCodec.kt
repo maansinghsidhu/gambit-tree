@@ -1,7 +1,7 @@
 package com.northfield.gambittree.domain
 
-import kotlinx.serialization.Serializable
 import java.util.UUID
+import kotlinx.serialization.Serializable
 
 @Serializable
 enum class ArrowRole {
