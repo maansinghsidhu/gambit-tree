@@ -3,7 +3,6 @@ package com.northfield.gambittree.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -63,7 +62,10 @@ fun MatrixWorkspacePane(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         Icon(Icons.Outlined.Lock, contentDescription = null)
                         Text(
                             text = stringResource(R.string.matrix_pro_title),
@@ -121,7 +123,11 @@ fun MatrixWorkspacePane(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Icon(Icons.Outlined.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(
+                                        Icons.Outlined.SwapHoriz,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
                                     Text(
                                         text = group.nodes.joinToString(" / ") { "${(it.ply + 1) / 2}.${it.san}" },
                                         style = MaterialTheme.typography.labelLarge,

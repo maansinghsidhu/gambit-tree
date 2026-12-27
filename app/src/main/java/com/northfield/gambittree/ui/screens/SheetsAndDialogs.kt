@@ -301,7 +301,8 @@ fun ImportPgnSheet(
                         pgnText = """
                             [Event "Italian Fried Liver Prep"]
                             [ECO "C57"]
-                            1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 (5... Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2) 6. Nxf7 Kxf7 7. Qf3+ *
+                            1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5
+                            (5... Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2) 6. Nxf7 Kxf7 7. Qf3+ *
                         """.trimIndent()
                     },
                     modifier = Modifier
@@ -687,10 +688,9 @@ fun SettingsSheet(
 
             TextButton(
                 onClick = {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gambit-tree"),
-                    )
+                    val policyUrl = "https://maansinghsidhu.github.io/" +
+                        "northfield-software-ltd/privacy-policy.html#gambit-tree"
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(policyUrl))
                     context.startActivity(intent)
                 },
             ) {

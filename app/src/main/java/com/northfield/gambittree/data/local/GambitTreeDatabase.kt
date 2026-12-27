@@ -1,4 +1,4 @@
-package com.northfield.gambit-tree.data.local
+package com.northfield.gambittree.data.local
 
 import android.content.Context
 import androidx.room.Database

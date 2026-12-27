@@ -29,6 +29,12 @@ class RepertoireLimitExceededException : IllegalStateException(
     "Free tier supports 1 White and 1 Black repertoire book.",
 )
 
+data class BackupSnapshot(
+    val books: List<RepertoireBookEntity>,
+    val nodes: List<RepertoireNodeEntity>,
+    val stats: List<SrsReviewStatEntity>,
+)
+
 class RepertoireRepository(private val db: GambitTreeDatabase) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -348,9 +354,9 @@ class RepertoireRepository(private val db: GambitTreeDatabase) {
         db.bookDao().deleteById(bookId)
     }
 
-    suspend fun getAllForBackup(): Triple<List<RepertoireBookEntity>, List<RepertoireNodeEntity>, List<SrsReviewStatEntity>> =
+    suspend fun getAllForBackup(): BackupSnapshot =
         withContext(Dispatchers.IO) {
-            Triple(db.bookDao().getAll(), db.nodeDao().getAll(), db.srsDao().getAll())
+            BackupSnapshot(db.bookDao().getAll(), db.nodeDao().getAll(), db.srsDao().getAll())
         }
 
     suspend fun restoreFromBackup(

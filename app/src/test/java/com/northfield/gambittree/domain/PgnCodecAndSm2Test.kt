@@ -13,7 +13,8 @@ class PgnCodecAndSm2Test {
             [ECO "C50"]
             [Perspective "WHITE"]
 
-            1. e4 e5 2. Nf3 Nc6 3. Bc4! { [%cal Gc4f7] Italian pressure } 3... Bc5 (3... Nf6 { Two Knights } 4. Ng5 d5 (4... Bc5 5. Nxf7!)) 4. c3 *
+            1. e4 e5 2. Nf3 Nc6 3. Bc4! { [%cal Gc4f7] Italian pressure }
+            3... Bc5 (3... Nf6 { Two Knights } 4. Ng5 d5 (4... Bc5 5. Nxf7!)) 4. c3 *
         """.trimIndent()
 
         val books = PgnCodec.parsePgn(sample)
