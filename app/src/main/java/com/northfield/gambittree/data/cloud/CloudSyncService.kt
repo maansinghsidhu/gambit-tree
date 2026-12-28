@@ -143,33 +143,37 @@ class CloudSyncService(
             val prefs = prefsRepo.getSnapshot()
             val userRoot = db.collection("users").document(uid)
 
-            val batch = db.batch()
-            books.forEach { b ->
-                val ref = userRoot.collection("records").document("repertoires")
-                    .collection("items").document(b.id)
-                batch.set(ref, b.toMap())
-            }
-            nodes.take(400).forEach { n ->
-                val ref = userRoot.collection("records").document("pgn_nodes")
-                    .collection("items").document(n.id)
-                batch.set(ref, n.toMap())
-            }
-            stats.take(400).forEach { s ->
-                val ref = userRoot.collection("records").document("srs_review_stats")
-                    .collection("items").document(s.nodeId)
-                batch.set(ref, s.toMap())
-            }
-            batch.set(userRoot.collection("preferences").document("app"), prefs.toMap())
             val now = System.currentTimeMillis()
-            batch.set(
-                userRoot.collection("backups").document("latest"),
-                mapOf(
-                    "updatedAtMs" to now,
-                    "bookCount" to books.size,
-                    "nodeCount" to nodes.size,
-                ),
-            )
-            batch.commit().await()
+            val writes = buildList {
+                books.forEach { b ->
+                    val ref = userRoot.collection("records").document("repertoires")
+                        .collection("items").document(b.id)
+                    add(ref to b.toMap())
+                }
+                nodes.take(400).forEach { n ->
+                    val ref = userRoot.collection("records").document("pgn_nodes")
+                        .collection("items").document(n.id)
+                    add(ref to n.toMap())
+                }
+                stats.take(400).forEach { s ->
+                    val ref = userRoot.collection("records").document("srs_review_stats")
+                        .collection("items").document(s.nodeId)
+                    add(ref to s.toMap())
+                }
+                add(userRoot.collection("preferences").document("app") to prefs.toMap())
+                add(
+                    userRoot.collection("backups").document("latest") to mapOf(
+                        "updatedAtMs" to now,
+                        "bookCount" to books.size,
+                        "nodeCount" to nodes.size,
+                    ),
+                )
+            }
+            for (chunk in writes.chunked(450)) {
+                val batch = db.batch()
+                chunk.forEach { (ref, payload) -> batch.set(ref, payload) }
+                batch.commit().await()
+            }
             prefsRepo.setLastCloudSyncMs(now)
             stateFlow.value = stateFlow.value.copy(
                 isSyncing = false,

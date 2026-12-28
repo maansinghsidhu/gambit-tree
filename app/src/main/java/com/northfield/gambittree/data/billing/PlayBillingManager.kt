@@ -171,6 +171,10 @@ class PlayBillingManager(
         internalState.value = internalState.value.copy(statusMessage = null)
     }
 
+    fun shutdown() {
+        runCatching { billingClient.endConnection() }
+    }
+
     fun launchPurchase(activity: Activity, productId: String) {
         val details = productDetailsMap.value[productId]
         if (!billingClient.isReady || details == null) {
@@ -183,9 +187,13 @@ class PlayBillingManager(
             .setProductDetails(details)
         if (details.productType == BillingClient.ProductType.SUBS) {
             val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken
-            if (offerToken != null) {
-                paramsBuilder.setOfferToken(offerToken)
+            if (offerToken == null) {
+                internalState.value = internalState.value.copy(
+                    statusMessage = "Subscription offer unavailable right now.",
+                )
+                return
             }
+            paramsBuilder.setOfferToken(offerToken)
         }
         val flowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(paramsBuilder.build()))
@@ -231,7 +239,7 @@ class PlayBillingManager(
         for (item in all) {
             val price = if (item.productType == BillingClient.ProductType.SUBS) {
                 item.subscriptionOfferDetails?.firstOrNull()
-                    ?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+                    ?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice
             } else {
                 item.oneTimePurchaseOfferDetails?.formattedPrice
             }

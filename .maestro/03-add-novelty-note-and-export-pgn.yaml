@@ -1,0 +1,100 @@
+appId: com.northfield.gambittree
+---
+- launchApp:
+    appId: com.northfield.gambittree
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "tree_node_0"
+    timeout: 15000
+- tapOn:
+    id: "btn_pro_badge"
+- extendedWaitUntil:
+    visible:
+      id: "switch_debug_pro_preview"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "switch_debug_pro_preview"
+    direction: DOWN
+    timeout: 8000
+- tapOn:
+    id: "switch_debug_pro_preview"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "btn_toggle_graph"
+    timeout: 8000
+- tapOn:
+    id: "btn_toggle_graph"
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 30%"
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 30%"
+- extendedWaitUntil:
+    visible:
+      id: "btn_nag_exclam"
+    timeout: 8000
+- tapOn:
+    id: "btn_nag_exclam"
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 40%"
+- extendedWaitUntil:
+    visible:
+      id: "input_novelty_note"
+    timeout: 8000
+- tapOn:
+    id: "input_novelty_note"
+- inputText: "Prevent Bg4 pin"
+- hideKeyboard
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 40%"
+- extendedWaitUntil:
+    visible:
+      id: "btn_save_note"
+    timeout: 8000
+- tapOn:
+    id: "btn_save_note"
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 40%"
+- extendedWaitUntil:
+    visible:
+      id: "btn_ai_opening_plan"
+    timeout: 8000
+- tapOn:
+    id: "btn_ai_opening_plan"
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 40%"
+- extendedWaitUntil:
+    visible:
+      id: "ai_insight_card"
+    timeout: 10000
+- assertVisible:
+    id: "ai_insight_card"
+- takeScreenshot: "03-ai-insight-and-note"
+- tapOn:
+    id: "tab_matrix"
+- extendedWaitUntil:
+    visible:
+      id: "btn_export_pdf_booklet"
+    timeout: 8000
+- tapOn:
+    id: "btn_export_pgn"
+- extendedWaitUntil:
+    visible:
+      id: "btn_copy_fen"
+    timeout: 8000
+- takeScreenshot: "03-export-sheet"
+- tapOn:
+    id: "btn_copy_fen"
+- extendedWaitUntil:
+    visible:
+      id: "tab_tree"
+    timeout: 8000
+- takeScreenshot: "03-novelty-note-and-export-done"

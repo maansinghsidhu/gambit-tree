@@ -2,6 +2,7 @@ package com.northfield.gambittree.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -202,8 +203,10 @@ private fun DrillGradeButtons(onGradeLine: (Int) -> Unit) {
         color = MaterialTheme.colorScheme.secondary,
     )
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val pad = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
         Button(
             onClick = { onGradeLine(1) },
+            contentPadding = pad,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.error,
                 contentColor = MaterialTheme.colorScheme.onError,
@@ -212,18 +215,20 @@ private fun DrillGradeButtons(onGradeLine: (Int) -> Unit) {
                 .weight(1f)
                 .testTag("btn_grade_again"),
         ) {
-            Text(stringResource(R.string.grade_again), maxLines = 1)
+            Text(stringResource(R.string.grade_again), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         OutlinedButton(
             onClick = { onGradeLine(3) },
+            contentPadding = pad,
             modifier = Modifier
                 .weight(1f)
                 .testTag("btn_grade_hard"),
         ) {
-            Text(stringResource(R.string.grade_hard), maxLines = 1)
+            Text(stringResource(R.string.grade_hard), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Button(
             onClick = { onGradeLine(4) },
+            contentPadding = pad,
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary,
@@ -232,15 +237,16 @@ private fun DrillGradeButtons(onGradeLine: (Int) -> Unit) {
                 .weight(1f)
                 .testTag("btn_grade_good"),
         ) {
-            Text(stringResource(R.string.grade_good), maxLines = 1)
+            Text(stringResource(R.string.grade_good), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Button(
             onClick = { onGradeLine(5) },
+            contentPadding = pad,
             modifier = Modifier
                 .weight(1f)
                 .testTag("btn_grade_easy"),
         ) {
-            Text(stringResource(R.string.grade_easy), maxLines = 1)
+            Text(stringResource(R.string.grade_easy), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

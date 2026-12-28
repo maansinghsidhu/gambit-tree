@@ -1,5 +1,5 @@
 # Kotlinx Serialization
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, InnerClasses, Signature
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
@@ -14,10 +14,16 @@
 -keepclasseswithmembers class com.northfield.gambittree.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+-keepclassmembers enum com.northfield.gambittree.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 
 # Room & AndroidViewModel
--keep class * extends androidx.room.RoomDatabase
--keep @androidx.room.Entity class *
+-keep class * extends androidx.room.RoomDatabase {
+    public <init>();
+}
+-keep @androidx.room.Entity class * { *; }
 -keepclassmembers class * extends androidx.lifecycle.AndroidViewModel {
     public <init>(android.app.Application);
 }
@@ -29,6 +35,8 @@
 -keep class androidx.credentials.** { *; }
 -keep class com.google.android.libraries.identity.googleid.** { *; }
 
-# Firebase AI Logic & Firestore
+# Firebase AI Logic, Auth & Firestore
 -keep class com.google.firebase.ai.** { *; }
+-keep class com.google.firebase.auth.** { *; }
 -keep class com.google.firebase.firestore.** { *; }
+-keep class com.google.firebase.Firebase* { *; }

@@ -73,7 +73,7 @@ fun GambitTreeApp(viewModel: GambitTreeViewModel) {
 
     LaunchedEffect(state.pendingShareIntent) {
         val intent = state.pendingShareIntent ?: return@LaunchedEffect
-        context.startActivity(intent)
+        runCatching { context.startActivity(intent) }
         viewModel.consumeShareIntent()
     }
 

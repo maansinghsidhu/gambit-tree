@@ -22,9 +22,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -72,6 +72,8 @@ fun VariationTreeCanvas(
     }
 
     val primaryColor = MaterialTheme.colorScheme.primary
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    val effScale = scale * (LocalDensity.current.density * 0.65f).coerceAtLeast(1f)
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val surfaceHigh = MaterialTheme.colorScheme.surfaceContainerHigh
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -89,13 +91,13 @@ fun VariationTreeCanvas(
             .testTag("variation_tree_canvas")
             .semantics { contentDescription = desc }
             .transformable(transformState)
-            .pointerInput(layoutNodes, scale, pan) {
+            .pointerInput(layoutNodes, effScale, pan) {
                 detectTapGestures { tap ->
                     val hit = layoutNodes.firstOrNull { item ->
-                        val screenX = item.x * scale + pan.x
-                        val screenY = item.y * scale + pan.y
-                        val w = 74f * scale
-                        val h = 34f * scale
+                        val screenX = item.x * effScale + pan.x
+                        val screenY = item.y * effScale + pan.y
+                        val w = 74f * effScale
+                        val h = 34f * effScale
                         tap.x in screenX..(screenX + w) && tap.y in screenY..(screenY + h)
                     }
                     if (hit != null) {
@@ -105,25 +107,25 @@ fun VariationTreeCanvas(
             },
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
-            val nodeW = 74f * scale
-            val nodeH = 34f * scale
+            val nodeW = 74f * effScale
+            val nodeH = 34f * effScale
             for (item in layoutNodes) {
                 val p = item.parentPos ?: continue
-                val startX = (p.x + 74f) * scale + pan.x
-                val startY = (p.y + 17f) * scale + pan.y
-                val endX = item.x * scale + pan.x
-                val endY = item.y * scale + pan.y
+                val startX = (p.x + 74f) * effScale + pan.x
+                val startY = (p.y + 17f) * effScale + pan.y
+                val endX = item.x * effScale + pan.x
+                val endY = item.y * effScale + pan.y
                 drawLine(
                     color = if (item.node.isMainline) primaryColor else secondaryColor.copy(alpha = 0.75f),
                     start = Offset(startX, startY),
                     end = Offset(endX, endY),
-                    strokeWidth = (if (item.node.isMainline) 3f else 2f) * scale,
+                    strokeWidth = (if (item.node.isMainline) 3f else 2f) * effScale,
                 )
             }
 
             for (item in layoutNodes) {
-                val left = item.x * scale + pan.x
-                val top = item.y * scale + pan.y
+                val left = item.x * effScale + pan.x
+                val top = item.y * effScale + pan.y
                 if (isOutsideBounds(left, top, nodeW, nodeH, size)) continue
                 val isSelected = item.node.id == selectedNodeId
                 val bg = when {
@@ -131,29 +133,29 @@ fun VariationTreeCanvas(
                     item.node.isMainline -> surfaceHigh
                     else -> surfaceHigh.copy(alpha = 0.75f)
                 }
-                val fg = if (isSelected) Color.White else onSurface
+                val fg = if (isSelected) onPrimary else onSurface
                 drawRoundRect(
                     color = bg,
                     topLeft = Offset(left, top),
                     size = Size(nodeW, nodeH),
-                    cornerRadius = CornerRadius(10f * scale, 10f * scale),
+                    cornerRadius = CornerRadius(10f * effScale, 10f * effScale),
                 )
                 drawRoundRect(
                     color = if (isSelected) primaryColor else outline.copy(alpha = 0.45f),
                     topLeft = Offset(left, top),
                     size = Size(nodeW, nodeH),
-                    cornerRadius = CornerRadius(10f * scale, 10f * scale),
-                    style = Stroke(width = (if (isSelected) 2.2f else 1f) * scale),
+                    cornerRadius = CornerRadius(10f * effScale, 10f * effScale),
+                    style = Stroke(width = (if (isSelected) 2.2f else 1f) * effScale),
                 )
                 val nag = PgnCodec.formatNagDisplay(item.node.nag)
                 val label = "${item.node.san}$nag"
                 drawText(
                     textMeasurer = textMeasurer,
                     text = label.take(7),
-                    topLeft = Offset(left + 8f * scale, top + 8f * scale),
+                    topLeft = Offset(left + 10f * effScale, top + 9f * effScale),
                     style = TextStyle(
                         fontFamily = JetBrainsMono,
-                        fontSize = (11f * scale).coerceIn(8f, 18f).sp,
+                        fontSize = (10.5f * scale).coerceIn(8f, 16f).sp,
                         fontWeight = FontWeight.SemiBold,
                         color = fg,
                     ),
@@ -163,14 +165,14 @@ fun VariationTreeCanvas(
                 if (isTrans) {
                     drawCircle(
                         color = tertiary,
-                        radius = 4f * scale,
-                        center = Offset(left + nodeW - 8f * scale, top + 8f * scale),
+                        radius = 4f * effScale,
+                        center = Offset(left + nodeW - 8f * effScale, top + 8f * effScale),
                     )
                 } else if (stat != null && stat.repetitions > 0) {
                     drawCircle(
                         color = secondaryColor,
-                        radius = 4f * scale,
-                        center = Offset(left + nodeW - 8f * scale, top + 8f * scale),
+                        radius = 4f * effScale,
+                        center = Offset(left + nodeW - 8f * effScale, top + 8f * effScale),
                     )
                 }
             }

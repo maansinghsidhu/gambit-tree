@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -43,6 +44,8 @@ private val LightColors = lightColorScheme(
     outline = LightOutline,
     error = LightError,
     onError = LightOnError,
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B),
 )
 
 private val DarkColors = darkColorScheme(
@@ -70,6 +73,8 @@ private val DarkColors = darkColorScheme(
     outline = DarkOutline,
     error = DarkError,
     onError = DarkOnError,
+    errorContainer = Color(0xFF8C1D18),
+    onErrorContainer = Color(0xFFF9DEDC),
 )
 
 val NewsreaderDisplay = FontFamily(
