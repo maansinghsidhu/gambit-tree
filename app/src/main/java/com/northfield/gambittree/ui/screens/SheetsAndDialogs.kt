@@ -3,6 +3,7 @@ package com.northfield.gambittree.ui.screens
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -415,7 +416,7 @@ fun PaywallSheet(
     state: GambitTreeUiState,
     viewModel: GambitTreeViewModel,
 ) {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
     val billing = state.billingState
     ModalBottomSheet(
         onDismissRequest = { viewModel.setSheetVisibility(paywall = false) },
@@ -543,7 +544,7 @@ fun SettingsSheet(
     viewModel: GambitTreeViewModel,
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = LocalActivity.current
 
     ModalBottomSheet(
         onDismissRequest = { viewModel.setSheetVisibility(settings = false) },
