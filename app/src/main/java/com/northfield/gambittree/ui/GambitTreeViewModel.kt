@@ -191,6 +191,11 @@ class GambitTreeViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    override fun onCleared() {
+        super.onCleared()
+        billingManager.shutdown()
+    }
+
     fun onResumeLifecycle() {
         billingManager.onResumeReconcile()
     }
@@ -613,12 +618,13 @@ class GambitTreeViewModel(application: Application) : AndroidViewModel(applicati
                 now,
             ).filter { it.leafNodeId != line.leafNodeId }
             val nextLine = lines.firstOrNull() ?: line
+            val dueRemaining = lines.count { it.isDue } + if (quality < 3) 1 else 0
             val nextDrill = advanceOpponentTurn(
                 line = nextLine,
                 startStep = 0,
                 perspective = perspective,
                 base = DrillSessionState(
-                    dueLinesCount = lines.count { it.isDue },
+                    dueLinesCount = dueRemaining,
                     completedTodayCount = state.drillSession.completedTodayCount + 1,
                     lastGradeMessage = "SM-2 updated (${nextLine.path.lastOrNull()?.san ?: "Line"}).",
                 ),

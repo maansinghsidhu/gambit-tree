@@ -9,6 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -64,7 +67,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.gambittree.BuildConfig
 import com.northfield.gambittree.R
+import com.northfield.gambittree.data.billing.BillingPlanOffer
 import com.northfield.gambittree.data.billing.PlayBillingManager
 import com.northfield.gambittree.data.local.ThemeMode
 import com.northfield.gambittree.domain.PgnCodec
@@ -161,9 +166,9 @@ fun BookSwitcherSheet(
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun NewBookDialog(viewModel: GambitTreeViewModel) {
-    var title by remember { mutableStateOf("") }
-    var eco by remember { mutableStateOf("") }
-    var perspective by remember { mutableStateOf(PieceColor.WHITE) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var eco by rememberSaveable { mutableStateOf("") }
+    var perspective by rememberSaveable { mutableStateOf(PieceColor.WHITE) }
 
     AlertDialog(
         onDismissRequest = { viewModel.setSheetVisibility(newBook = false) },
@@ -233,10 +238,10 @@ fun ImportPgnSheet(
     viewModel: GambitTreeViewModel,
 ) {
     val context = LocalContext.current
-    var pgnText by remember(state.pendingImportPgnText) {
+    var pgnText by rememberSaveable(state.pendingImportPgnText) {
         mutableStateOf(state.pendingImportPgnText)
     }
-    var mergeIntoActive by remember { mutableStateOf(true) }
+    var mergeIntoActive by rememberSaveable { mutableStateOf(true) }
 
     val filePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -440,6 +445,20 @@ fun PaywallSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
+            if (billing.statusMessage != null) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = billing.statusMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(10.dp),
+                    )
+                }
+            }
+
             if (billing.hasPendingPurchase) {
                 Surface(
                     color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -456,54 +475,13 @@ fun PaywallSheet(
 
             PlayBillingManager.catalog.forEach { offer ->
                 val price = billing.formattedPrices[offer.productId] ?: offer.fallbackPrice
-                val tag = when (offer.productId) {
-                    PlayBillingManager.PRODUCT_YEARLY -> "btn_plan_yearly"
-                    PlayBillingManager.PRODUCT_MONTHLY -> "btn_plan_monthly"
-                    else -> "btn_plan_lifetime"
-                }
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (offer.isBestValue) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        },
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(tag)
-                        .clickable {
-                            activity?.let { viewModel.launchPurchase(it, offer.productId) }
-                        },
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = offer.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            if (offer.isBestValue) {
-                                Text(
-                                    text = stringResource(R.string.paywall_best_value),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                            }
-                        }
-                        Text(
-                            text = price,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
+                PaywallPlanCard(
+                    offer = offer,
+                    price = price,
+                    onClick = {
+                        activity?.let { viewModel.launchPurchase(it, offer.productId) }
+                    },
+                )
             }
 
             OutlinedButton(
@@ -515,24 +493,80 @@ fun PaywallSheet(
                 Text(stringResource(R.string.action_restore_purchases))
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.label_debug_pro_preview),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(
-                    checked = billing.isDebugPreviewActive,
-                    onCheckedChange = { viewModel.setDebugProPreview(it) },
-                    modifier = Modifier.testTag("switch_debug_pro_preview"),
-                )
+            if (BuildConfig.DEBUG) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.label_debug_pro_preview),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = billing.isDebugPreviewActive,
+                        onCheckedChange = { viewModel.setDebugProPreview(it) },
+                        modifier = Modifier.testTag("switch_debug_pro_preview"),
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun PaywallPlanCard(
+    offer: BillingPlanOffer,
+    price: String,
+    onClick: () -> Unit,
+) {
+    val tag = when (offer.productId) {
+        PlayBillingManager.PRODUCT_YEARLY -> "btn_plan_yearly"
+        PlayBillingManager.PRODUCT_MONTHLY -> "btn_plan_monthly"
+        else -> "btn_plan_lifetime"
+    }
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = if (offer.isBestValue) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(tag)
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = offer.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (offer.isBestValue) {
+                    Text(
+                        text = stringResource(R.string.paywall_best_value),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
+            Text(
+                text = price,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -568,7 +602,9 @@ fun SettingsSheet(
                 onClick = {
                     val policyUrl = "https://maansinghsidhu.github.io/" +
                         "northfield-software-ltd/privacy-policy.html#gambit-tree"
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(policyUrl)))
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(policyUrl)))
+                    }
                 },
             ) {
                 Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -580,6 +616,7 @@ fun SettingsSheet(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppearanceSettingsSection(
     state: GambitTreeUiState,
@@ -591,7 +628,10 @@ private fun AppearanceSettingsSection(
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         ThemeMode.entries.forEach { mode ->
             FilterChip(
                 selected = prefs.themeMode == mode,
@@ -620,12 +660,14 @@ private fun AppearanceSettingsSection(
         tag = "switch_coordinates",
         onCheckedChange = viewModel::setShowCoordinates,
     )
-    SettingToggleRow(
-        label = stringResource(R.string.label_debug_pro_preview),
-        checked = state.billingState.isDebugPreviewActive,
-        tag = "switch_pro_preview_settings",
-        onCheckedChange = viewModel::setDebugProPreview,
-    )
+    if (BuildConfig.DEBUG) {
+        SettingToggleRow(
+            label = stringResource(R.string.label_debug_pro_preview),
+            checked = state.billingState.isDebugPreviewActive,
+            tag = "switch_pro_preview_settings",
+            onCheckedChange = viewModel::setDebugProPreview,
+        )
+    }
 }
 
 @Composable

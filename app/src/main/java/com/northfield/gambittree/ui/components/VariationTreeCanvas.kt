@@ -72,6 +72,7 @@ fun VariationTreeCanvas(
     }
 
     val primaryColor = MaterialTheme.colorScheme.primary
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val surfaceHigh = MaterialTheme.colorScheme.surfaceContainerHigh
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -131,7 +132,7 @@ fun VariationTreeCanvas(
                     item.node.isMainline -> surfaceHigh
                     else -> surfaceHigh.copy(alpha = 0.75f)
                 }
-                val fg = if (isSelected) Color.White else onSurface
+                val fg = if (isSelected) onPrimary else onSurface
                 drawRoundRect(
                     color = bg,
                     topLeft = Offset(left, top),

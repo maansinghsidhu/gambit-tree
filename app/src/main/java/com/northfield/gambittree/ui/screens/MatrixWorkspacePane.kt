@@ -1,7 +1,5 @@
 package com.northfield.gambittree.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -176,25 +173,29 @@ private fun AccuracyHeatmapCard(
                     stat.accuracyPercent >= 50 -> MaterialTheme.colorScheme.primaryContainer
                     else -> MaterialTheme.colorScheme.errorContainer
                 }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(heatColor)
-                        .clickable { onSelectNode(stat.nodeId) }
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    color = heatColor,
+                    shape = RoundedCornerShape(8.dp),
+                    onClick = { onSelectNode(stat.nodeId) },
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(text = "${(stat.ply + 1) / 2}.${stat.san}", style = MaterialTheme.typography.labelLarge)
-                    Text(
-                        text = if (stat.attempts == 0) {
-                            stringResource(R.string.matrix_unreviewed)
-                        } else {
-                            stringResource(R.string.matrix_accuracy_format, stat.accuracyPercent, stat.intervalDays)
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(text = "${(stat.ply + 1) / 2}.${stat.san}", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            text = if (stat.attempts == 0) {
+                                stringResource(R.string.matrix_unreviewed)
+                            } else {
+                                stringResource(R.string.matrix_accuracy_format, stat.accuracyPercent, stat.intervalDays)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 }
             }
         }

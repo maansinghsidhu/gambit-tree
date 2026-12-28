@@ -11,6 +11,7 @@ import androidx.activity.viewModels
 import com.northfield.gambittree.domain.PgnCodec
 import com.northfield.gambittree.ui.GambitTreeViewModel
 import com.northfield.gambittree.ui.screens.GambitTreeApp
+import java.io.ByteArrayOutputStream
 
 class MainActivity : ComponentActivity() {
     private val viewModel: GambitTreeViewModel by viewModels()
@@ -18,7 +19,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleIntent(intent)
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+        }
         setContent {
             GambitTreeApp(viewModel = viewModel)
         }
@@ -26,6 +29,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         handleIntent(intent)
     }
 
@@ -64,8 +68,16 @@ class MainActivity : ComponentActivity() {
     private fun readBoundedTextFromUri(uri: Uri): String? =
         runCatching {
             contentResolver.openInputStream(uri)?.use { stream ->
-                val bytes = stream.readBytes()
-                bytes.take(PgnCodec.MAX_IMPORT_BYTES).toByteArray().toString(Charsets.UTF_8)
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                var remaining = PgnCodec.MAX_IMPORT_BYTES
+                while (remaining > 0) {
+                    val read = stream.read(buf, 0, minOf(buf.size, remaining))
+                    if (read <= 0) break
+                    out.write(buf, 0, read)
+                    remaining -= read
+                }
+                out.toString(Charsets.UTF_8.name())
             }
         }.getOrNull()
 

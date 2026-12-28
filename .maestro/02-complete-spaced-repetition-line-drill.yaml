@@ -1,0 +1,84 @@
+appId: com.northfield.gambittree
+---
+- launchApp:
+    appId: com.northfield.gambittree
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "tree_node_0"
+    timeout: 15000
+- tapOn:
+    id: "btn_pro_badge"
+- extendedWaitUntil:
+    visible:
+      id: "switch_debug_pro_preview"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "switch_debug_pro_preview"
+    direction: DOWN
+    timeout: 8000
+- tapOn:
+    id: "switch_debug_pro_preview"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "btn_import_pgn"
+    timeout: 8000
+- tapOn:
+    id: "btn_import_pgn"
+- extendedWaitUntil:
+    visible:
+      id: "input_pgn_text"
+    timeout: 8000
+- tapOn:
+    id: "input_pgn_text"
+- inputText: "1. e4 e5 2. Bc4 *"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "switch_merge_active"
+    direction: DOWN
+    timeout: 8000
+- tapOn:
+    id: "switch_merge_active"
+- scrollUntilVisible:
+    element:
+      id: "btn_confirm_import_pgn"
+    direction: DOWN
+    timeout: 8000
+- tapOn:
+    id: "btn_confirm_import_pgn"
+- extendedWaitUntil:
+    visible:
+      id: "tab_drill"
+    timeout: 10000
+- tapOn:
+    id: "tab_drill"
+- extendedWaitUntil:
+    visible:
+      id: "drill_due_count"
+    timeout: 8000
+- tapOn:
+    id: "btn_drill_hint"
+- tapOn:
+    id: "board_sq_e2"
+- tapOn:
+    id: "board_sq_e4"
+- tapOn:
+    id: "board_sq_f1"
+- tapOn:
+    id: "board_sq_c4"
+- scrollUntilVisible:
+    element:
+      id: "btn_grade_good"
+    direction: DOWN
+    timeout: 8000
+- takeScreenshot: "02-drill-complete-grade"
+- tapOn:
+    id: "btn_grade_good"
+- extendedWaitUntil:
+    visible:
+      id: "drill_due_count"
+    timeout: 8000
+- takeScreenshot: "02-drill-sm2-graded"

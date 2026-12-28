@@ -52,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,10 +80,10 @@ fun TreeWorkspacePane(
     val transpositionIds = remember(state.transpositions) {
         state.transpositions.flatMap { it.nodes }.map { it.id }.toSet()
     }
-    var commentDraft by remember(selectedNode?.id) {
+    var commentDraft by rememberSaveable(selectedNode?.id) {
         mutableStateOf(selectedNode?.comment.orEmpty())
     }
-    var nagDraft by remember(selectedNode?.id) {
+    var nagDraft by rememberSaveable(selectedNode?.id) {
         mutableStateOf(selectedNode?.nag.orEmpty())
     }
     LaunchedEffect(selectedNode?.id, selectedNode?.comment, selectedNode?.nag) {
@@ -482,6 +483,7 @@ private fun NagSelectorRow(nagDraft: String, onNagChange: (String) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun InspectorActionButtons(
     isMainline: Boolean,
@@ -492,12 +494,14 @@ private fun InspectorActionButtons(
     onDeleteBranch: () -> Unit,
     onRequestAiPlan: () -> Unit,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         Button(
             onClick = onSave,
-            modifier = Modifier
-                .weight(1f)
-                .testTag("btn_save_note"),
+            modifier = Modifier.testTag("btn_save_note"),
         ) {
             Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))

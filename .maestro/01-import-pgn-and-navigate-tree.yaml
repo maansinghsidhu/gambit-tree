@@ -1,0 +1,48 @@
+appId: com.northfield.gambittree
+---
+- launchApp:
+    appId: com.northfield.gambittree
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "tree_node_0"
+    timeout: 15000
+- assertVisible:
+    id: "chess_board_canvas"
+- assertVisible:
+    id: "variation_tree_canvas"
+- takeScreenshot: "01-launch-split-pane"
+- tapOn:
+    id: "btn_import_pgn"
+- extendedWaitUntil:
+    visible:
+      id: "btn_load_sample_pgn"
+    timeout: 8000
+- tapOn:
+    id: "btn_load_sample_pgn"
+- scrollUntilVisible:
+    element:
+      id: "btn_confirm_import_pgn"
+    direction: DOWN
+    timeout: 8000
+- tapOn:
+    id: "btn_confirm_import_pgn"
+- extendedWaitUntil:
+    visible:
+      id: "tree_node_0"
+    timeout: 10000
+- tapOn:
+    id: "btn_step_start"
+- tapOn:
+    id: "btn_step_forward"
+- tapOn:
+    id: "btn_step_forward"
+- tapOn:
+    id: "btn_step_end"
+- tapOn:
+    id: "btn_flip_board"
+- tapOn:
+    id: "btn_flip_board"
+- tapOn:
+    id: "tree_node_0"
+- takeScreenshot: "01-imported-tree-navigated"
