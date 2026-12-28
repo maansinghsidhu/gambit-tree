@@ -1,6 +1,7 @@
 package com.northfield.gambittree.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,9 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -41,8 +40,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -210,21 +212,67 @@ private fun GambitTopBar(
                 }
             }
 
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                val modes = listOf(
-                    WorkspaceMode.TREE to stringResource(R.string.mode_tree) to "tab_tree",
-                    WorkspaceMode.DRILL to stringResource(R.string.mode_drill) to "tab_drill",
-                    WorkspaceMode.MATRIX to stringResource(R.string.mode_matrix) to "tab_matrix",
-                )
-                modes.forEachIndexed { idx, (pair, tag) ->
-                    val (mode, label) = pair
-                    SegmentedButton(
-                        selected = state.workspaceMode == mode,
-                        onClick = { onModeSelected(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index = idx, count = modes.size),
-                        modifier = Modifier.testTag(tag),
-                    ) {
-                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            WorkspaceModePillBar(
+                selectedMode = state.workspaceMode,
+                onModeSelected = onModeSelected,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WorkspaceModePillBar(
+    selectedMode: WorkspaceMode,
+    onModeSelected: (WorkspaceMode) -> Unit,
+) {
+    val modes = listOf(
+        Triple(WorkspaceMode.TREE, stringResource(R.string.mode_tree), "tab_tree"),
+        Triple(WorkspaceMode.DRILL, stringResource(R.string.mode_drill), "tab_drill"),
+        Triple(WorkspaceMode.MATRIX, stringResource(R.string.mode_matrix), "tab_matrix"),
+    )
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            modes.forEach { (mode, label, tag) ->
+                val isSelected = selectedMode == mode
+                Surface(
+                    onClick = { onModeSelected(mode) },
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    contentColor = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 38.dp)
+                        .testTag(tag)
+                        .semantics {
+                            selected = isSelected
+                            role = Role.Tab
+                        },
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
