@@ -86,5 +86,4 @@ class GambitTreeUiTest {
         walk(root)
         return result.filterNot { it.startsWith("board_sq_") }
     }
-    }
 }
