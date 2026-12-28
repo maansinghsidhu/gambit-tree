@@ -58,11 +58,11 @@ fun MatrixWorkspacePane(
             MatrixProBanner(onOpenPaywall = onOpenPaywall)
         }
         TranspositionsCard(transpositions = state.transpositions)
+        MatrixExportRow(onExportPdf = onExportPdf, onExportZip = onExportZip)
         AccuracyHeatmapCard(
             stats = if (isPro) state.branchStats else state.branchStats.take(6),
             onSelectNode = onSelectNode,
         )
-        MatrixExportRow(onExportPdf = onExportPdf, onExportZip = onExportZip)
         Spacer(modifier = Modifier.height(16.dp))
     }
 }
