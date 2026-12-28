@@ -1,0 +1,5 @@
+Rilis perdana GambitTree v1.0.0:
+- Papan catur vektor interaktif layar terpisah & pohon langkah PGN yang dapat dicubit
+- Impor/ekspor PGN bersarang, penerima Android Share Target, dan detektor transposisi Zobrist
+- Pelatih latihan pengulangan berjarak SM-2 offline & widget layar utama Glance
+- GambitTree Pro dengan rencana pembukaan Gemini 2.5 Flash, buku studi PDF, dan cadangan awan opsional

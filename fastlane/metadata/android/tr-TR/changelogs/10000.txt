@@ -1,0 +1,5 @@
+GambitTree v1.0.0 ilk sürümü:
+- Bölünmüş ekran interaktif vektör satranç tahtası & yakınlaştırılabilir PGN hamle ağacı
+- İç içe PGN içe/dışa aktarımı, Android Paylaş Hedefi alıcısı ve Zobrist transpozisyon dedektörü
+- Çevrimdışı SM-2 aralıklı tekrar antrenörü & Glance ana ekran widget'ı
+- Gemini 2.5 Flash açılış planları, PDF çalışma kitapçıkları ve isteğe bağlı bulut yedekleme ile GambitTree Pro

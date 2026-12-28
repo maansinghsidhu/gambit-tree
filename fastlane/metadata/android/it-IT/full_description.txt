@@ -1,0 +1,19 @@
+Costruisci, ripeti e padroneggia il tuo repertorio di aperture scacchistiche offline con GambitTree.
+
+GambitTree combina una scacchiera vettoriale interattiva, un albero di variazioni PGN comprimibile con zoom a pinza e un trainer di ripetizione spazializzata SM-2 in un unico spazio di lavoro noce e ardesia, con zero annunci e zero login obbligatori.
+
+PRINCIPALI FUNZIONALITÀ GRATUITE (100% OFFLINE)
+• Scacchiera interattiva e albero comprimibile: trascina o tocca i pezzi con validazione completa delle mosse legali, frecce tattiche, copia FEN e contrazione/espansione istantanea dei rami.
+• Importazione ed esportazione PGN nidificate: importa file PGN o testo grezzo da altre app tramite la Condivisione Android, preservando variazioni nidificate (RAV), glifi NAG (!, ?, !!, !?) e note personali.
+• Ripetizione SM-2 a intervalli: allena un repertorio completo del Bianco e uno del Nero con profondità illimitata, risposte automatiche dell'avversario, suggerimenti e monitoraggio delle serie giornaliere.
+• Avvisi di trasposizione Zobrist: individua automaticamente posizioni FEN identiche raggiunte tramite ordini di mosse diversi.
+• Widget schermata iniziale Glance e scorciatoie: salta direttamente alle linee in scadenza dalla schermata iniziale.
+
+FUNZIONALITÀ GAMBITTREE PRO
+• Allenatore di aperture Gemini 2.5 Flash: genera piani di rottura dei pedoni in mediogioco, motivi tattici e avvisi su trappole per qualsiasi nodo FEN.
+• Libri di repertorio illimitati e mappa termica di precisione: gestisci più repertori ed esamina matrici di precisione e trasposizione.
+• Libretti di studio in PDF ed esportazione ZIP: stampa o condividi puliti libretti di studio per tornei e archivi PGN/CSV multi-capitolo.
+• Sincronizzazione cloud facoltativa: esegui il backup sicuro di repertori e progressi SM-2 con Google Sign-In.
+
+PRIVACY E TRASPARENZA
+Nessun annuncio, nessun tracker comportamentale e zero permessi sensibili richiesti.

@@ -1,0 +1,19 @@
+Construisez, entraînez et maîtrisez votre répertoire d'ouvertures d'échecs hors ligne avec GambitTree.
+
+GambitTree associe un échiquier vectoriel interactif, un arbre de variations PGN repliable avec zoom par pincement et un entraîneur de répétition espacée SM-2 dans un espace de travail épuré en noyer et ardoise — sans publicités ni connexion obligatoire.
+
+FONCTIONNALITÉS PRINCIPALES (100% HORS LIGNE)
+• Échiquier interactif et arbre repliable : déplacez ou touchez les pièces avec validation complète des coups légaux, annotations de flèches tactiques, copie FEN et expansion instantanée des branches.
+• Importation et exportation PGN imbriquées : importez des fichiers PGN ou du texte brut depuis d'autres applications via le partage Android, en préservant les variations imbriquées (RAV), les glyphes NAG (!, ?, !!, !?) et vos notes de nouveautés personnelles.
+• Entraînement SM-2 par répétition espacée : entraînez un répertoire complet pour les blancs et un pour les noirs avec une profondeur de coups illimitée, des réponses automatiques de l'adversaire, des indices et un suivi des séries quotidiennes.
+• Alertes de transposition Zobrist : détectez automatiquement les positions FEN partagées atteintes par différents ordres de coups.
+• Widget d'écran d'accueil Glance et raccourcis d'application : accédez directement aux lignes dues depuis votre écran d'accueil.
+
+FONCTIONNALITÉS GAMBITTREE PRO
+• Entraîneur d'ouvertures Gemini 2.5 Flash : générez des plans structurés de ruptures de pions en milieu de partie, des motifs tactiques et des alertes de pièges pour n'importe quel nœud FEN.
+• Livres de répertoire illimités et carte thermique de précision : gérez plusieurs répertoires de blancs et de noirs et inspectez les matrices de précision par variation et par transposition.
+• Livrets d'étude PDF et export ZIP par lots : imprimez ou partagez des livrets d'étude de tournoi propres et des archives PGN/CSV multi-chapitres.
+• Synchronisation cloud optionnelle : sauvegardez vos répertoires et votre progression SM-2 en toute sécurité avec Google Sign-In.
+
+CONFIDENTIALITÉ ET TRANSPARENCE
+Aucune publicité, aucun traqueur comportemental et aucune autorisation sensible requise sur l'appareil.

@@ -1,0 +1,15 @@
+GambitTree ile satranç açılış repertuarınızı çevrimdışı oluşturun, çalışın ve ustalaşın.
+
+GambitTree, interaktif bir vektör satranç tahtasını, yakınlaştırılabilir daraltılabilir PGN varyasyon ağacını ve SM-2 aralıklı tekrar çalıştırıcısını tek bir odaklanmış çalışma alanında birleştirir — sıfır reklam ve sıfır zorunlu giriş ile.
+
+TEMEL ÜCRETSİZ ÖZELLİKLER (%100 ÇEVRİMDIŞI)
+• İnteraktif Tahta & Ağaç: Tam yasal hamle doğrulaması, taktiksel ok ek açıklamaları ve FEN kopyalama ile taşları sürükleyin veya dokunun.
+• İç içe PGN İçe & Dışa Aktarma: Android Paylaş Hedefi aracılığıyla diğer uygulamalardan doğrudan PGN dosyaları veya metinleri içe aktarın, iç içe varyasyonları koruyun.
+• SM-2 Aralıklandırılmış Tekrar Çalışması: Sınırsız hamle derinliği, otomatik oynatılan rakip hamleleri ve ipuçlarıyla eksiksiz bir Beyaz ve Siyah repertuarı çalışın.
+• Zobrist Transpozisyon Uyarıları: Farklı hamle sıralarıyla ulaşılan ortak FEN pozisyonlarını otomatik olarak tespit edin.
+
+GAMBITTREE PRO ÖZELLİKLERİ
+• Gemini 2.5 Flash Açılış Koçu: Herhangi bir FEN düğümü için yapılı orta oyun piyon sürüş planları, taktiksel motifler ve tuzak uyarıları oluşturun.
+• Sınırsız Repertuar Kitabı & Doğruluk Isı Haritası: Birden fazla repertuarı yönetin ve varyasyon bazında doğruluğu inceleyin.
+• PDF Çalışma Kitapçıkları & Toplu ZIP Dışa Aktarımı.
+• Google ile Giriş Yaparak İsteğe Bağlı Bulut Yedekleme.

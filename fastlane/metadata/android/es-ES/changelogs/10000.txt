@@ -1,0 +1,5 @@
+Versión inicial de GambitTree v1.0.0:
+- Tablero vectorial interactivo de panel dividido y árbol de movimientos PGN colapsable con zoom por pellizco
+- Importación/exportación PGN anidada, receptor de Android Share Target y detector de transposición Zobrist
+- Entrenador de repetición espaciada SM-2 offline y widget de pantalla de inicio Glance
+- GambitTree Pro con planes de apertura Gemini 2.5 Flash, folletos de estudio PDF y copia de seguridad cloud opcional

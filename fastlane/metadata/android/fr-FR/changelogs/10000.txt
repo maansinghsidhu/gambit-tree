@@ -1,0 +1,5 @@
+Version initiale de GambitTree v1.0.0 :
+- Échiquier vectoriel interactif à double volet et arbre de coups PGN repliable avec zoom par pincement
+- Import/export PGN imbriqué, récepteur Android Share Target et détecteur de transposition Zobrist
+- Entraîneur de répétition espacée SM-2 hors ligne et widget d'écran d'accueil Glance
+- GambitTree Pro avec plans d'ouverture Gemini 2.5 Flash, livrets d'étude PDF et sauvegarde cloud optionnelle

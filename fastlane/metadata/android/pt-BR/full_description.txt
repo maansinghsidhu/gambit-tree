@@ -1,0 +1,19 @@
+Construa, treine e domine seu repertório de aberturas de xadrez offline com o GambitTree.
+
+O GambitTree combina um tabuleiro vetorial interativo, uma árvore de variações PGN recolhível com zoom por pinça e um treinador de repetição espaçada SM-2 em um espaço de trabalho focado em nogueira e ardósia — sem anúncios e sem login obrigatório.
+
+RECURSOS PRINCIPAIS (100% OFFLINE)
+• Tabuleiro interativo e árvore recolhível: arraste ou toque em peças com validação completa de lances legais, anotações de setas táticas, cópia de FEN e expansão instantânea de ramos.
+• Importação e exportação PGN aninhada: importe arquivos PGN ou texto bruto de outros apps via Android Share Target, preservando variações aninhadas (RAV), glifos NAG (!, ?, !!, !?) e notas de novidades pessoais.
+• Treino SM-2 de repetición espaciada: treine um repertório completo de brancas e outro de pretas com profundidade ilimitada de lances, respostas automáticas do oponente, dicas e acompanhamento de sequência diária.
+• Alertas de transposição Zobrist: detecte automaticamente posições FEN compartilhadas alcançadas por diferentes ordens de lances.
+• Widget de tela inicial Glance e atalhos de app: vá direto para as linhas pendentes a partir da sua tela inicial.
+
+RECURSOS DO GAMBITTREE PRO
+• Treinador de aberturas Gemini 2.5 Flash: gere planos estruturados de ruptura de peões no meio-jogo, motivos táticos e avisos de armadilhas para qualquer nó FEN.
+• Livros de repertório ilimitados e mapa de calor de precisão: gerencie múltiplos repertórios de brancas e pretas e inspecione matrizes de precisão por variação e transposição.
+• Livretos de estudo em PDF e exportação ZIP em lote: imprima ou compartilhe livretos de estudo limpos para torneios e arquivos PGN/CSV de vários capítulos.
+• Sincronização em nuvem opcional: faça backup de repertórios e do progresso SM-2 com segurança via Google Sign-In.
+
+PRIVACIDADE E TRANSPARÊNCIA
+Sem anúncios, sem rastreadores de comportamento e sem exigência de permissões sensíveis no dispositivo.

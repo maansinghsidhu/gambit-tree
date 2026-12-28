@@ -1,0 +1,19 @@
+Baue, trainiere und bemeisters dein Schach-Eröffnungsrepertoire offline mit GambitTree.
+
+GambitTree kombiniert ein interaktives Vektor-Schachbrett, einen per Pinch-Zoom zoombaren, ausklappbaren PGN-Variationsbaum und einen SM-2-Karteikarten-Trainer in einem fokussierten Nussbaum- und Schiefer-Workspace — ganz ohne Werbung und ohne erzwungene Anmeldung.
+
+HAUPTFUNKTIONEN (100% OFFLINE)
+• Interaktives Brett & ausklappbarer Baum: Ziehe oder tippe Figuren mit vollständiger Regelsuche, taktischen Pfeilmarkierungen, FEN-Kopie und sofortigem Ein-/Ausklappen von Zweigen.
+• PGN-Import & -Export: Importiere PGN-Dateien oder Rohtext direkt aus anderen Apps über das Android-Teilen-Ziel, wobei verschachtelte Varianten (RAV), NAG-Symbole (!, ?, !!, !?) und persönliche Notizen erhalten bleiben.
+• SM-2-Intervalltraining: Trainiere ein vollständiges Weiß- und ein Schwarz-Repertoire mit unbegrenzter Zuchtiefe, automatisch ziehendem Gegner, Hinweisen und täglicher Seriensteuerung.
+• Zobrist-Transpositionsalarme: Erkenne automatisch gemeinsame FEN-Positionen, die über verschiedene Zugfolgen erreicht wurden.
+• Glance Startbildschirm-Widget & App-Verknüpfungen: Springe direkt von deinem Startbildschirm zu fälligen Linien.
+
+GAMBITTREE PRO-FUNKTIONEN
+• Gemini 2.5 Flash Eröffnungstrainer: Generiere strukturierte Mittelspiel-Bauernbruchpläne, taktische Motive und Fallenwarnungen für jeden FEN-Knoten.
+• Unbegrenzte Repertoire-Bücher & Genauigkeits-Heatmap: Verwalte mehrere Weiß- und Schwarz-Repertoires und untersuche Genauigkeitsmatrizen nach Variation und Transposition.
+• PDF-Studienhefte & Sammel-ZIP-Export: Drucke oder teile saubere Turnier-Studienhefte und mehrkapitelige PGN/CSV-Archive.
+• Optionale Cloud-Synchronisierung: Sichere Repertoires und SM-2-Fortschritte sicher mit Google Sign-In.
+
+DATENSCHUTZ & TRANSPARENZ
+Keine Werbung, keine Verhaltens-Tracker und null sensible Geräteberechtigungen erforderlich.
