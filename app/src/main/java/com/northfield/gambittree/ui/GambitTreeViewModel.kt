@@ -302,7 +302,11 @@ class GambitTreeViewModel(application: Application) : AndroidViewModel(applicati
             currentPosition = position,
             lastMoveFrom = lastMove?.from,
             lastMoveTo = lastMove?.to,
-            activeArrows = activeNode?.arrows.orEmpty(),
+            activeArrows = if (local.workspaceMode == WorkspaceMode.DRILL) {
+                drillHintArrows(syncedDrill)
+            } else {
+                activeNode?.arrows.orEmpty()
+            },
             transpositions = transpositions,
             branchStats = branchStats,
             drillSession = syncedDrill,
@@ -584,14 +588,19 @@ class GambitTreeViewModel(application: Application) : AndroidViewModel(applicati
         )
     }
 
+    private fun drillHintArrows(drill: DrillSessionState): List<BoardArrow> {
+        if (!drill.hintActive) return emptyList()
+        val expectedNode = drill.activeLine?.path?.getOrNull(drill.stepIndex) ?: return emptyList()
+        val expectedMove = ChessMove.fromUci(expectedNode.uci) ?: return emptyList()
+        return listOf(BoardArrow(expectedMove.from.algebraic, expectedMove.to.algebraic, ArrowRole.SIDELINE))
+    }
+
     fun showDrillHint() {
         val session = uiState.value.drillSession
         val line = session.activeLine ?: return
         if (session.stepIndex >= line.path.size) return
-        val expected = line.path[session.stepIndex]
-        val move = ChessMove.fromUci(expected.uci)
         localState.value = localState.value.copy(
-            selectedSquare = move?.from,
+            selectedSquare = null,
             drillSession = session.copy(hintActive = true),
         )
     }

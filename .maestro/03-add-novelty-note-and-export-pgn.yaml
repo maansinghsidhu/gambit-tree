@@ -21,40 +21,59 @@ appId: com.northfield.gambittree
 - tapOn:
     id: "switch_debug_pro_preview"
 - back
-- scrollUntilVisible:
-    element:
+- extendedWaitUntil:
+    visible:
+      id: "btn_toggle_graph"
+    timeout: 8000
+- tapOn:
+    id: "btn_toggle_graph"
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 30%"
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 30%"
+- extendedWaitUntil:
+    visible:
       id: "btn_nag_exclam"
-    direction: DOWN
     timeout: 8000
 - tapOn:
     id: "btn_nag_exclam"
-- scrollUntilVisible:
-    element:
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 40%"
+- extendedWaitUntil:
+    visible:
       id: "input_novelty_note"
-    direction: DOWN
     timeout: 8000
 - tapOn:
     id: "input_novelty_note"
 - inputText: "Prevent Bg4 pin"
 - hideKeyboard
-- scrollUntilVisible:
-    element:
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 40%"
+- extendedWaitUntil:
+    visible:
       id: "btn_save_note"
-    direction: DOWN
     timeout: 8000
 - tapOn:
     id: "btn_save_note"
-- scrollUntilVisible:
-    element:
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 40%"
+- extendedWaitUntil:
+    visible:
       id: "btn_ai_opening_plan"
-    direction: DOWN
     timeout: 8000
 - tapOn:
     id: "btn_ai_opening_plan"
-- scrollUntilVisible:
-    element:
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 40%"
+- extendedWaitUntil:
+    visible:
       id: "ai_insight_card"
-    direction: DOWN
     timeout: 10000
 - assertVisible:
     id: "ai_insight_card"

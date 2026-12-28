@@ -69,10 +69,12 @@ appId: com.northfield.gambittree
     id: "board_sq_f1"
 - tapOn:
     id: "board_sq_c4"
-- scrollUntilVisible:
-    element:
+- swipe:
+    start: "50%, 88%"
+    end: "50%, 50%"
+- extendedWaitUntil:
+    visible:
       id: "btn_grade_good"
-    direction: DOWN
     timeout: 8000
 - takeScreenshot: "02-drill-complete-grade"
 - tapOn:
